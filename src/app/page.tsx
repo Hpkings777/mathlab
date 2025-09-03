@@ -36,6 +36,7 @@ import GraphPlotter from '@/components/graph-plotter';
 import FormulaLibrary from '@/components/formula-library';
 import AiSolver from '@/components/ai-solver';
 import LinearAlgebra from '@/components/linear-algebra';
+import Algebra from '@/components/algebra';
 import { Separator } from '@/components/ui/separator';
 
 type Module =
@@ -67,11 +68,7 @@ export default function Home() {
       case 'linear-algebra':
         return <LinearAlgebra />;
       case 'algebra':
-        return (
-          <div className="p-4">
-            <h2 className="text-2xl font-bold">Algebra Module</h2>
-          </div>
-        );
+        return <Algebra />;
       case 'geometry':
         return (
           <div className="p-4">
@@ -103,7 +100,7 @@ export default function Home() {
           </div>
         );
       default:
-        return <CalculatorComponent />;
+        return <Algebra />;
     }
   };
 
