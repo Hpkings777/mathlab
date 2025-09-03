@@ -10,34 +10,16 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Sparkles } from 'lucide-react';
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from 'recharts';
-import { useTheme } from 'next-themes';
 import { simplifyEquation } from '@/ai/flows/simplify-equation-flow';
-
-type DataPoint = {
-  x: number;
-  y: number | null;
-};
 
 type SolverState = {
     roots: string | null;
-    data: DataPoint[];
     simplified: string | null;
     error: string | null;
 }
 
 const initialSolverState: SolverState = {
     roots: null,
-    data: [],
     simplified: null,
     error: null,
 }
@@ -46,9 +28,6 @@ function QuadraticSolver() {
   const [equation, setEquation] = useState('x^2 - 5x + 6 = 0');
   const [isPending, startTransition] = useTransition();
   const [solverState, setSolverState] = useState<SolverState>(initialSolverState);
-
-  const { resolvedTheme } = useTheme();
-
 
   const handleSolve = () => {
     startTransition(async () => {
@@ -82,20 +61,8 @@ function QuadraticSolver() {
             rootsResult = `This equation has two complex roots: x₁ = ${realPart} + ${imaginaryPart}i and x₂ = ${realPart} - ${imaginaryPart}i`;
         }
 
-        // --- Plotting ---
-        const newData: DataPoint[] = [];
-        const range = 10;
-        const step = 0.5;
-
-        for (let i = -range; i <= range; i += step) {
-            const x = Number(i.toFixed(2));
-            const y = a * x * x + b * x + c;
-            newData.push({ x, y: Number.isFinite(y) ? Number(y.toFixed(4)) : null });
-        }
-
         setSolverState({
             roots: rootsResult,
-            data: newData,
             simplified: result.simplified,
             error: null,
         });
@@ -145,31 +112,6 @@ function QuadraticSolver() {
             <p className="text-sm text-muted-foreground">Roots</p>
             <p className="font-mono text-center text-lg">{solverState.roots}</p>
           </div>
-        )}
-        {solverState.data.length > 0 && (
-            <div className="h-[300px] w-full pr-4">
-                <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                    data={solverState.data}
-                    margin={{ top: 5, right: 20, left: -10, bottom: 5 }}
-                >
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))"/>
-                    <XAxis dataKey="x" stroke="hsl(var(--foreground))" />
-                    <YAxis stroke="hsl(var(--foreground))" />
-                    <Tooltip
-                        contentStyle={{
-                            backgroundColor: 'hsl(var(--background))',
-                            borderColor: 'hsl(var(--border))',
-                            color: 'hsl(var(--foreground))'
-                        }}
-                    />
-                    <Legend wrapperStyle={{ color: "hsl(var(--foreground))" }} />
-                    <Line type="monotone" name="y" dataKey="y" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
-                    <line x1="50%" y1="0" x2="50%" y2="100%" stroke="hsl(var(--border))" />
-                    <line x1="0" y1="50%" x2="100%" y2="50%" stroke="hsl(var(--border))" />
-                </LineChart>
-                </ResponsiveContainer>
-            </div>
         )}
       </CardContent>
     </Card>
