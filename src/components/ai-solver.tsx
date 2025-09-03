@@ -25,26 +25,10 @@ function SubmitButton() {
 
 // A simple component to render markdown content
 const MarkdownDisplay = ({ content }: { content: string }) => {
-  // Replace ### headers
-  const htmlContent = content
-    .replace(/^### (.*$)/gim, '<h3 class="text-lg font-semibold mt-4 mb-2">$1</h3>')
-    .replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold mt-6 mb-3">$1</h2>')
-    .replace(/^# (.*$)/gim, '<h1 class="text-2xl font-bold mt-8 mb-4">$1</h1>')
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold
-    .replace(/\*(.*?)\*/g, '<em>$1</em>') // Italics
-    .replace(/`([^`]+)`/g, '<code class="bg-muted text-muted-foreground font-mono text-sm px-1 py-0.5 rounded">$1</code>') // Inline code
-    .split('```').map((block, index) => {
-        if (index % 2 === 1) { // Code block
-            return `<pre class="whitespace-pre-wrap font-mono text-sm bg-background p-4 rounded-md my-4 overflow-x-auto">${block.trim()}</pre>`;
-        }
-        return block.replace(/\n/g, '<br />');
-    }).join('');
-
   return (
-    <div
-      className="prose prose-sm dark:prose-invert max-w-none"
-      dangerouslySetInnerHTML={{ __html: htmlContent }}
-    />
+    <pre className="whitespace-pre-wrap font-mono text-sm bg-background p-4 rounded-md my-4 overflow-x-auto">
+        {content}
+    </pre>
   );
 };
 

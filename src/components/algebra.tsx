@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useActionState, useTransition } from 'react';
+import { useState, useEffect, useTransition } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -22,7 +22,6 @@ import {
 } from 'recharts';
 import { useTheme } from 'next-themes';
 import { simplifyEquation } from '@/ai/flows/simplify-equation-flow';
-import { set } from 'zod';
 
 type DataPoint = {
   x: number;
