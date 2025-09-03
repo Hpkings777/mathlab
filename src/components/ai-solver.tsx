@@ -1,0 +1,64 @@
+"use client"
+
+import { useFormState, useFormStatus } from "react-dom"
+import { solveProblemAction } from "@/lib/actions"
+import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/components/ui/button"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Card, CardContent } from "@/components/ui/card"
+import { Sparkles } from "lucide-react"
+
+const initialState = {
+  solution: "",
+  error: null,
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus()
+  return (
+    <Button type="submit" disabled={pending} size="lg" className="w-full font-bold">
+      {pending ? "Solving..." : "Solve with AI"}
+      {pending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
+    </Button>
+  )
+}
+
+export default function AiSolver() {
+  const [state, formAction] = useFormState(solveProblemAction, initialState)
+
+  return (
+    <div className="grid gap-6">
+      <p className="text-sm text-muted-foreground">
+        Enter a basic algebra or calculus problem. The AI will provide a step-by-step solution.
+      </p>
+      <form action={formAction} className="space-y-4">
+        <Textarea
+          name="problem"
+          placeholder="e.g., solve for x in 2x + 5 = 15"
+          rows={4}
+          required
+          className="text-base"
+        />
+        <SubmitButton />
+      </form>
+
+      {state?.error && (
+        <Alert variant="destructive">
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{state.error}</AlertDescription>
+        </Alert>
+      )}
+
+      {state?.solution && (
+        <div>
+            <h3 className="mb-4 text-lg font-semibold">Solution</h3>
+            <Card className="bg-muted/50">
+                <CardContent className="p-6">
+                    <pre className="whitespace-pre-wrap font-sans text-sm">{state.solution}</pre>
+                </CardContent>
+            </Card>
+        </div>
+      )}
+    </div>
+  )
+}
