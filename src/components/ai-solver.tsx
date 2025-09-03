@@ -1,6 +1,6 @@
 "use client"
 
-import { useFormState, useFormStatus } from "react-dom"
+import { useActionState, useFormStatus } from "react"
 import { solveProblemAction } from "@/lib/actions"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
@@ -24,7 +24,7 @@ function SubmitButton() {
 }
 
 export default function AiSolver() {
-  const [state, formAction] = useFormState(solveProblemAction, initialState)
+  const [state, formAction] = useActionState(solveProblemAction, initialState)
 
   return (
     <div className="grid gap-6">
