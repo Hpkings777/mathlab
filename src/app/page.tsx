@@ -67,7 +67,7 @@ export default function Home() {
                   <FormulaLibrary />
                 </CardContent>
               </Card>
-            TabsContent>
+            </TabsContent>
             <TabsContent value="ai-solver" className="mt-6">
               <Card>
                 <CardHeader>
