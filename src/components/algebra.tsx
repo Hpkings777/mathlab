@@ -47,25 +47,7 @@ function QuadraticSolver() {
   const [isPending, startTransition] = useTransition();
   const [solverState, setSolverState] = useState<SolverState>(initialSolverState);
 
-  const { theme } = useTheme();
-
-  const [colors, setColors] = useState({
-    grid: '#ccc',
-    text: '#666',
-    line: '#8884d8',
-  });
-
-  useEffect(() => {
-    // Cannot get computed style on server, so wait for mount
-    const gridColor = getComputedStyle(document.documentElement).getPropertyValue('--border');
-    const textColor = getComputedStyle(document.documentElement).getPropertyValue('--foreground');
-    const lineColor = getComputedStyle(document.documentElement).getPropertyValue('--primary');
-    setColors({
-        grid: `hsl(${gridColor})`,
-        text: `hsl(${textColor})`,
-        line: `hsl(${lineColor})`
-    });
-  }, [theme]);
+  const { resolvedTheme } = useTheme();
 
 
   const handleSolve = () => {
@@ -171,19 +153,20 @@ function QuadraticSolver() {
                     data={solverState.data}
                     margin={{ top: 5, right: 20, left: -10, bottom: 5 }}
                 >
-                    <CartesianGrid strokeDasharray="3 3" stroke={colors.grid}/>
-                    <XAxis dataKey="x" stroke={colors.text} />
-                    <YAxis stroke={colors.text} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))"/>
+                    <XAxis dataKey="x" stroke="hsl(var(--foreground))" />
+                    <YAxis stroke="hsl(var(--foreground))" />
                     <Tooltip
-                    contentStyle={{
-                        backgroundColor: 'hsl(var(--background))',
-                        borderColor: 'hsl(var(--border))',
-                    }}
+                        contentStyle={{
+                            backgroundColor: 'hsl(var(--background))',
+                            borderColor: 'hsl(var(--border))',
+                            color: 'hsl(var(--foreground))'
+                        }}
                     />
-                    <Legend wrapperStyle={{ color: colors.text }} />
-                    <Line type="monotone" name="y" dataKey="y" stroke={colors.line} strokeWidth={2} dot={false} />
-                    <line x1="50%" y1="0" x2="50%" y2="100%" stroke={colors.grid} />
-                    <line x1="0" y1="50%" x2="100%" y2="50%" stroke={colors.grid} />
+                    <Legend wrapperStyle={{ color: "hsl(var(--foreground))" }} />
+                    <Line type="monotone" name="y" dataKey="y" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+                    <line x1="50%" y1="0" x2="50%" y2="100%" stroke="hsl(var(--border))" />
+                    <line x1="0" y1="50%" x2="100%" y2="50%" stroke="hsl(var(--border))" />
                 </LineChart>
                 </ResponsiveContainer>
             </div>
@@ -359,5 +342,3 @@ export default function Algebra() {
     </div>
   );
 }
-
-    

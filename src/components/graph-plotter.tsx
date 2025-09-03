@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -25,26 +26,7 @@ export default function GraphPlotter() {
   const [funcStr, setFuncStr] = useState('sin(x)');
   const [data, setData] = useState<DataPoint[]>([]);
   const { toast } = useToast();
-  const { theme } = useTheme();
-
-  const [colors, setColors] = useState({
-    grid: '#ccc',
-    text: '#666',
-    line: '#8884d8',
-  });
-
-  useEffect(() => {
-    // Cannot get computed style on server, so wait for mount
-    const gridColor = getComputedStyle(document.documentElement).getPropertyValue('--border');
-    const textColor = getComputedStyle(document.documentElement).getPropertyValue('--foreground');
-    const lineColor = getComputedStyle(document.documentElement).getPropertyValue('--primary');
-    setColors({
-        grid: `hsl(${gridColor})`,
-        text: `hsl(${textColor})`,
-        line: `hsl(${lineColor})`
-    });
-  }, [theme]);
-
+  const { resolvedTheme } = useTheme();
 
   const plotFunction = () => {
     try {
@@ -113,27 +95,28 @@ export default function GraphPlotter() {
             data={data}
             margin={{ top: 5, right: 20, left: -10, bottom: 5 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke={colors.grid}/>
-            <XAxis dataKey="x" stroke={colors.text} />
-            <YAxis stroke={colors.text} domain={['auto', 'auto']} allowDataOverflow={true} />
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))"/>
+            <XAxis dataKey="x" stroke="hsl(var(--foreground))" />
+            <YAxis stroke="hsl(var(--foreground))" domain={['auto', 'auto']} allowDataOverflow={true} />
             <Tooltip
               contentStyle={{
                 backgroundColor: 'hsl(var(--background))',
                 borderColor: 'hsl(var(--border))',
+                color: 'hsl(var(--foreground))'
               }}
             />
-            <Legend wrapperStyle={{ color: colors.text }} />
+            <Legend wrapperStyle={{ color: "hsl(var(--foreground))" }} />
             <Line
               type="monotone"
               dataKey="y"
-              stroke={colors.line}
+              stroke="hsl(var(--primary))"
               strokeWidth={2}
               dot={false}
               connectNulls
             />
-             <CartesianGrid stroke={colors.grid} opacity={0.2} vertical={false} />
-             <line x1="50%" y1="0" x2="50%" y2="100%" stroke={colors.grid} />
-             <line x1="0" y1="50%" x2="100%" y2="50%" stroke={colors.grid} />
+             <CartesianGrid stroke="hsl(var(--border))" opacity={0.2} vertical={false} />
+             <line x1="50%" y1="0" x2="50%" y2="100%" stroke="hsl(var(--border))" />
+             <line x1="0" y1="50%" x2="100%" y2="50%" stroke="hsl(var(--border))" />
           </LineChart>
         </ResponsiveContainer>
       </div>
