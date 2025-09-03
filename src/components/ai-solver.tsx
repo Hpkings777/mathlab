@@ -23,6 +23,34 @@ function SubmitButton() {
   )
 }
 
+// A simple component to render the solution with basic formatting
+const SolutionDisplay = ({ solution }: { solution: string }) => {
+  const blocks = solution.split('```');
+  return (
+    <div>
+      {blocks.map((block, index) => {
+        if (index % 2 === 1) {
+          // This is a code block
+          return (
+            <pre key={index} className="whitespace-pre-wrap font-mono text-sm bg-background p-4 rounded-md my-4">
+              {block}
+            </pre>
+          );
+        }
+        // This is regular text, replace newlines with breaks
+        return (
+          <p
+            key={index}
+            className="whitespace-pre-wrap font-sans text-sm"
+            dangerouslySetInnerHTML={{ __html: block.replace(/\n/g, '<br />') }}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+
 export default function AiSolver() {
   const [state, formAction] = useActionState(solveProblemAction, initialState)
 
@@ -54,7 +82,7 @@ export default function AiSolver() {
             <h3 className="mb-4 text-lg font-semibold">Solution</h3>
             <Card className="bg-muted/50">
                 <CardContent className="p-6">
-                    <pre className="whitespace-pre-wrap font-sans text-sm">{state.solution}</pre>
+                    <SolutionDisplay solution={state.solution} />
                 </CardContent>
             </Card>
         </div>

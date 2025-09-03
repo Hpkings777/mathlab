@@ -16,7 +16,7 @@ const AIStepByStepSolverInputSchema = z.object({
 export type AIStepByStepSolverInput = z.infer<typeof AIStepByStepSolverInputSchema>;
 
 const AIStepByStepSolverOutputSchema = z.object({
-  solution: z.string().describe('The step-by-step solution to the problem.'),
+  solution: z.string().describe('The step-by-step solution to the problem, formatted in Markdown.'),
 });
 export type AIStepByStepSolverOutput = z.infer<typeof AIStepByStepSolverOutputSchema>;
 
@@ -28,11 +28,13 @@ const prompt = ai.definePrompt({
   name: 'aiStepByStepSolverPrompt',
   input: {schema: AIStepByStepSolverInputSchema},
   output: {schema: AIStepByStepSolverOutputSchema},
-  prompt: `You are an expert math tutor who provides step-by-step solutions to algebra and calculus problems.
+  prompt: `You are an expert math tutor. Provide a step-by-step solution to the given problem.
+
+  Format your response using Markdown. Use headings, lists, and code blocks for equations to ensure the output is clear, organized, and easy to read.
 
   Problem: {{{problem}}}
 
-  Solution:`, 
+  Solution:`,
 });
 
 const aiStepByStepSolverFlow = ai.defineFlow(
