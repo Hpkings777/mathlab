@@ -1,12 +1,15 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useActionState, useTransition } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Sparkles } from 'lucide-react';
 import {
   LineChart,
   Line,
@@ -18,18 +21,33 @@ import {
   Legend,
 } from 'recharts';
 import { useTheme } from 'next-themes';
+import { simplifyEquation } from '@/ai/flows/simplify-equation-flow';
+import { set } from 'zod';
 
 type DataPoint = {
   x: number;
   y: number | null;
 };
 
+type SolverState = {
+    roots: string | null;
+    data: DataPoint[];
+    simplified: string | null;
+    error: string | null;
+}
+
+const initialSolverState: SolverState = {
+    roots: null,
+    data: [],
+    simplified: null,
+    error: null,
+}
+
 function QuadraticSolver() {
-  const [a, setA] = useState(1);
-  const [b, setB] = useState(-3);
-  const [c, setC] = useState(2);
-  const [roots, setRoots] = useState<string | null>(null);
-  const [data, setData] = useState<DataPoint[]>([]);
+  const [equation, setEquation] = useState('x^2 - 5x + 6 = 0');
+  const [isPending, startTransition] = useTransition();
+  const [solverState, setSolverState] = useState<SolverState>(initialSolverState);
+
   const { theme } = useTheme();
 
   const [colors, setColors] = useState({
@@ -51,43 +69,60 @@ function QuadraticSolver() {
   }, [theme]);
 
 
-  const solveAndPlot = () => {
-    // Solve
-    const discriminant = b * b - 4 * a * c;
-    if (a === 0) {
-        setRoots('This is a linear equation, not a quadratic one.');
-        setData([]);
-        return;
-    }
+  const handleSolve = () => {
+    startTransition(async () => {
+        const result = await simplifyEquation({ equation });
+        if(result.error) {
+            setSolverState({ ...initialSolverState, error: result.error });
+            return;
+        }
 
-    if (discriminant > 0) {
-      const root1 = ((-b + Math.sqrt(discriminant)) / (2 * a)).toFixed(4);
-      const root2 = ((-b - Math.sqrt(discriminant)) / (2 * a)).toFixed(4);
-      setRoots(`The roots are x₁ = ${root1} and x₂ = ${root2}`);
-    } else if (discriminant === 0) {
-      const root = (-b / (2 * a)).toFixed(4);
-      setRoots(`There is one real root: x = ${root}`);
-    } else {
-      const realPart = (-b / (2 * a)).toFixed(4);
-      const imaginaryPart = (Math.sqrt(-discriminant) / (2 * a)).toFixed(4);
-      setRoots(`The roots are complex: x₁ = ${realPart} + ${imaginaryPart}i and x₂ = ${realPart} - ${imaginaryPart}i`);
-    }
+        if(!result.isQuadratic) {
+            setSolverState({ ...initialSolverState, error: 'The provided equation is not a quadratic equation.' });
+            return;
+        }
 
-    // Plot
-    const newData: DataPoint[] = [];
-    const range = 10;
-    const step = 0.5;
+        const { a, b, c } = result;
 
-    for (let i = -range; i <= range; i += step) {
-        const x = Number(i.toFixed(2));
-        const y = a * x * x + b * x + c;
-        newData.push({ x, y: Number.isFinite(y) ? Number(y.toFixed(4)) : null });
-    }
-    setData(newData);
+        // --- Root Calculation ---
+        let rootsResult = '';
+        const discriminant = b * b - 4 * a * c;
+        
+        if (discriminant > 0) {
+            const root1 = ((-b + Math.sqrt(discriminant)) / (2 * a)).toFixed(4);
+            const root2 = ((-b - Math.sqrt(discriminant)) / (2 * a)).toFixed(4);
+            rootsResult = `This equation has two distinct real roots: x₁ = ${root1} and x₂ = ${root2}`;
+        } else if (discriminant === 0) {
+            const root = (-b / (2 * a)).toFixed(4);
+            rootsResult = `This equation has one real root (a repeated root): x = ${root}`;
+        } else {
+            const realPart = (-b / (2 * a)).toFixed(4);
+            const imaginaryPart = (Math.sqrt(-discriminant) / (2 * a)).toFixed(4);
+            rootsResult = `This equation has two complex roots: x₁ = ${realPart} + ${imaginaryPart}i and x₂ = ${realPart} - ${imaginaryPart}i`;
+        }
+
+        // --- Plotting ---
+        const newData: DataPoint[] = [];
+        const range = 10;
+        const step = 0.5;
+
+        for (let i = -range; i <= range; i += step) {
+            const x = Number(i.toFixed(2));
+            const y = a * x * x + b * x + c;
+            newData.push({ x, y: Number.isFinite(y) ? Number(y.toFixed(4)) : null });
+        }
+
+        setSolverState({
+            roots: rootsResult,
+            data: newData,
+            simplified: result.simplified,
+            error: null,
+        });
+    });
   };
   
   useEffect(() => {
-    solveAndPlot();
+    handleSolve();
      // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -97,32 +132,44 @@ function QuadraticSolver() {
         <CardTitle>Quadratic Equation Solver</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-muted-foreground">Solve for x in an equation of the form ax² + bx + c = 0.</p>
-        <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2">
-                <Input id="a" type="number" value={a} onChange={(e) => setA(Number(e.target.value))} className="w-20 text-center" />
-                <Label htmlFor="a">x² +</Label>
-            </div>
-             <div className="flex items-center gap-2">
-                <Input id="b" type="number" value={b} onChange={(e) => setB(Number(e.target.value))} className="w-20 text-center" />
-                <Label htmlFor="b">x +</Label>
-            </div>
-             <div className="flex items-center gap-2">
-                <Input id="c" type="number" value={c} onChange={(e) => setC(Number(e.target.value))} className="w-20 text-center" />
-                <Label htmlFor="c">= 0</Label>
-            </div>
+        <p className="text-muted-foreground">Enter any algebraic equation. The AI will simplify it and solve for x if it&apos;s a quadratic equation.</p>
+        <div className="space-y-2">
+            <Label htmlFor="equation">Equation</Label>
+            <Textarea 
+                id="equation"
+                value={equation} 
+                onChange={(e) => setEquation(e.target.value)} 
+                placeholder="e.g., 2x^2 + 5 = 3x - 2"
+                className="font-mono text-base"
+                />
         </div>
-        <Button onClick={solveAndPlot}>Solve & Plot</Button>
-        {roots && (
-          <div className="mt-4 rounded-lg bg-muted p-4">
-            <p className="font-mono text-center text-lg">{roots}</p>
+        <Button onClick={handleSolve} disabled={isPending}>
+            {isPending ? "Solving..." : "Solve with AI"}
+            {isPending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
+        </Button>
+        {solverState.error && (
+            <Alert variant="destructive">
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>{solverState.error}</AlertDescription>
+            </Alert>
+        )}
+        {solverState.simplified && (
+          <div className="mt-4 rounded-lg bg-muted/50 p-4">
+            <p className="text-sm text-muted-foreground">Simplified Equation</p>
+            <p className="font-mono text-center text-lg">{solverState.simplified}</p>
           </div>
         )}
-        {data.length > 0 && (
+        {solverState.roots && (
+          <div className="mt-4 rounded-lg bg-muted/50 p-4">
+            <p className="text-sm text-muted-foreground">Roots</p>
+            <p className="font-mono text-center text-lg">{solverState.roots}</p>
+          </div>
+        )}
+        {solverState.data.length > 0 && (
             <div className="h-[300px] w-full pr-4">
                 <ResponsiveContainer width="100%" height="100%">
                 <LineChart
-                    data={data}
+                    data={solverState.data}
                     margin={{ top: 5, right: 20, left: -10, bottom: 5 }}
                 >
                     <CartesianGrid strokeDasharray="3 3" stroke={colors.grid}/>
