@@ -31,6 +31,7 @@ function QuadraticSolver() {
 
   const handleSolve = () => {
     startTransition(async () => {
+        setSolverState(initialSolverState); // Reset state before new call
         const result = await simplifyEquation({ equation });
         if(result.error) {
             setSolverState({ ...initialSolverState, error: result.error });
