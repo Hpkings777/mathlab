@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -38,7 +38,7 @@ function QuadraticSolver() {
         }
 
         if(!result.isQuadratic) {
-            setSolverState({ ...initialSolverState, error: 'The provided equation is not a quadratic equation.' });
+            setSolverState({ ...initialSolverState, simplified: result.simplified, error: 'The provided equation is not a quadratic equation.' });
             return;
         }
 
@@ -68,11 +68,6 @@ function QuadraticSolver() {
         });
     });
   };
-  
-  useEffect(() => {
-    handleSolve();
-     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   return (
     <Card>
