@@ -10,7 +10,10 @@ import { Sparkles } from "lucide-react"
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css';
-import { BlockMath, InlineMath } from 'react-katex';
+// Note: The original 'react-katex' library has issues with the latest React versions.
+// Using a simple wrapper around KaTeX for better compatibility.
+import katex from 'katex';
+import React from "react";
 
 const initialState = {
   solution: "",
@@ -26,6 +29,20 @@ function SubmitButton() {
     </Button>
   )
 }
+
+const KatexDisplay = ({ math, block }: { math: string, block: boolean }) => {
+    const html = React.useMemo(
+        () =>
+            katex.renderToString(math, {
+                throwOnError: false,
+                displayMode: block,
+            }),
+        [math, block]
+    );
+
+    return <span dangerouslySetInnerHTML={{ __html: html }} />;
+};
+
 
 const MarkdownDisplay = ({ content }: { content: string }) => {
   return (
@@ -44,17 +61,19 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
                 if(!inline && match) {
                   return <pre className="bg-muted/50 p-3 rounded-md my-4 overflow-x-auto"><code {...props}>{children}</code></pre>
                 }
-                // Handle math
-                if (typeof children === 'string' && children.startsWith('$$') && children.endsWith('$$')) {
-                  return <BlockMath math={children.substring(2, children.length - 2)} />
+                
+                // Handle math. We need to distinguish between inline and block math.
+                // remark-math will pass 'math' for block and 'inlineMath' for inline.
+                // We check the node type that react-markdown gives us.
+                if (node?.type === 'element' && (node.properties?.className as string[])?.includes('math-display')) {
+                    return <KatexDisplay math={String(children)} block={true} />
                 }
-                if (typeof children === 'string' && children.startsWith('$') && children.endsWith('$')) {
-                   return <InlineMath math={children.substring(1, children.length - 1)} />
+                 if (node?.type === 'element' && (node.properties?.className as string[])?.includes('math-inline')) {
+                   return <KatexDisplay math={String(children)} block={false} />
                 }
+
                 return <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>{children}</code>
               },
-              math: ({ value }) => <BlockMath math={value} />,
-              inlineMath: ({ value }) => <InlineMath math={value} />
           }}
           className="prose prose-sm dark:prose-invert max-w-none"
       >
@@ -70,7 +89,7 @@ export default function AiSolver() {
   return (
     <div className="grid gap-6">
       <p className="text-sm text-muted-foreground">
-        Enter a basic algebra or calculus problem. The AI will provide a step-by-step solution.
+        Enter a basic algebra or calculus problem. The AI will provide a step-by-step solution based on the Indian CBSE syllabus.
       </p>
       <form action={formAction} className="space-y-4">
         <Textarea

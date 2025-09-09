@@ -15,9 +15,10 @@ import {
   Component,
   AreaChart,
   Grid3x3,
+  BookOpen,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { Logo } from '@/components/icons';
+import { AnimatedLogo } from '@/components/icons';
 import {
   SidebarProvider,
   Sidebar,
@@ -37,7 +38,9 @@ import FormulaLibrary from '@/components/formula-library';
 import AiSolver from '@/components/ai-solver';
 import LinearAlgebra from '@/components/linear-algebra';
 import Algebra from '@/components/algebra';
+import Learn from '@/components/learn';
 import { Separator } from '@/components/ui/separator';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
 type Module =
   | 'calculator'
@@ -50,7 +53,19 @@ type Module =
   | 'graphing'
   | 'formulas'
   | 'ai-solver'
-  | 'test-mode';
+  | 'test-mode'
+  | 'learn';
+
+const PlaceholderModule = ({ title }: { title: string }) => (
+  <Card>
+    <CardHeader>
+      <CardTitle>{title}</CardTitle>
+    </CardHeader>
+    <CardContent>
+      <p className="text-muted-foreground">This module is under construction. Check back soon for exciting new features!</p>
+    </CardContent>
+  </Card>
+);
 
 export default function Home() {
   const [activeModule, setActiveModule] = useState<Module>('algebra');
@@ -69,36 +84,18 @@ export default function Home() {
         return <LinearAlgebra />;
       case 'algebra':
         return <Algebra />;
+      case 'learn':
+        return <Learn />;
       case 'geometry':
-        return (
-          <div className="p-4">
-            <h2 className="text-2xl font-bold">Geometry Module</h2>
-          </div>
-        );
+        return <PlaceholderModule title="Geometry" />;
       case 'trigonometry':
-        return (
-          <div className="p-4">
-            <h2 className="text-2xl font-bold">Trigonometry Module</h2>
-          </div>
-        );
+        return <PlaceholderModule title="Trigonometry" />;
       case 'calculus':
-        return (
-          <div className="p-4">
-            <h2 className="text-2xl font-bold">Calculus Module</h2>
-          </div>
-        );
+        return <PlaceholderModule title="Calculus" />;
       case 'probability':
-        return (
-          <div className="p-4">
-            <h2 className="text-2xl font-bold">Probability & Statistics</h2>
-          </div>
-        );
+        return <PlaceholderModule title="Probability & Statistics" />;
       case 'test-mode':
-        return (
-          <div className="p-4">
-            <h2 className="text-2xl font-bold">Test Mode</h2>
-          </div>
-        );
+        return <PlaceholderModule title="Test Mode" />;
       default:
         return <Algebra />;
     }
@@ -109,7 +106,7 @@ export default function Home() {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Logo className="h-8 w-8 text-primary" />
+            <AnimatedLogo className="h-8 w-8 text-primary" />
             <h1 className="text-xl font-bold tracking-tighter">MathLab</h1>
           </div>
         </SidebarHeader>
@@ -180,6 +177,16 @@ export default function Home() {
 
             <SidebarMenuItem>
               <SidebarMenuButton
+                onClick={() => setActiveModule('learn')}
+                isActive={activeModule === 'learn'}
+                tooltip="Learn"
+              >
+                <BookOpen />
+                <span>Learn</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
                 onClick={() => setActiveModule('graphing')}
                 isActive={activeModule === 'graphing'}
                 tooltip="Graphing"
@@ -234,12 +241,17 @@ export default function Home() {
         </SidebarContent>
         <SidebarFooter>
           <ThemeToggle />
+          <p className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden text-center w-full">HPkings</p>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm md:justify-end">
-          <SidebarTrigger className="md:hidden" />
-          {/* We can add breadcrumbs or page title here later */}
+          <div className="flex w-full items-center justify-start gap-2">
+            <SidebarTrigger className="md:hidden" />
+            <h2 className="text-lg font-bold tracking-tighter sm:text-xl">
+              MathLab
+            </h2>
+          </div>
         </header>
         <main className="flex-1 overflow-y-auto p-4 md:p-8">
           {renderModule()}
