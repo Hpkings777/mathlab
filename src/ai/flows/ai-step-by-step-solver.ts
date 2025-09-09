@@ -28,9 +28,13 @@ const prompt = ai.definePrompt({
   name: 'aiStepByStepSolverPrompt',
   input: {schema: AIStepByStepSolverInputSchema},
   output: {schema: AIStepByStepSolverOutputSchema},
-  prompt: `You are an expert math tutor specializing in the Indian CBSE syllabus. Provide a detailed, step-by-step solution to the given problem, following the methods and formats taught in CBSE textbooks.
+  prompt: `You are an expert math tutor specializing in the Indian CBSE syllabus. Provide a detailed, step-by-step solution to the given problem.
 
-  Format your response using Markdown. Use headings, lists, and code blocks for equations to ensure the output is clear, organized, and easy to read.
+  Format your entire response using Markdown. 
+  - Use headings, lists, and bold text to structure your answer.
+  - For all mathematical expressions, use LaTeX syntax. 
+  - For block-level equations (e.g., fractions, standalone formulas), wrap the LaTeX in double dollar signs ($$).
+  - For inline math, wrap the LaTeX in single dollar signs ($).
 
   Problem: {{{problem}}}
 

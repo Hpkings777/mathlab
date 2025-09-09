@@ -29,14 +29,17 @@ function SubmitButton() {
 }
 
 const KatexDisplay = ({ math, block }: { math: string, block: boolean }) => {
-    const html = React.useMemo(
-        () =>
-            katex.renderToString(math, {
+    const html = React.useMemo(() => {
+        try {
+            return katex.renderToString(math, {
                 throwOnError: false,
                 displayMode: block,
-            }),
-        [math, block]
-    );
+            });
+        } catch (error) {
+            console.error("Katex rendering error:", error);
+            return math; // Fallback to showing the raw string
+        }
+    }, [math, block]);
 
     return <span dangerouslySetInnerHTML={{ __html: html }} />;
 };
@@ -55,15 +58,6 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
               ol: ({ children }) => <ol className="list-decimal pl-6 my-4">{children}</ol>,
               li: ({ children }) => <li className="mb-2">{children}</li>,
               code: ({node, inline, className, children, ...props}) => {
-                const match = /language-(\w+)/.exec(className || '')
-                if(!inline && match) {
-                  return <pre className="bg-muted/50 p-3 rounded-md my-4 overflow-x-auto"><code {...props}>{String(children)}</code></pre>
-                }
-                
-                if (className === 'math-display' || className === 'math-inline') {
-                    return <KatexDisplay math={String(children)} block={className === 'math-display'} />
-                }
-
                 return <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>{String(children)}</code>
               },
               math: ({ value }) => <KatexDisplay math={value} block={true} />,

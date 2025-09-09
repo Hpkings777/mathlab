@@ -19,12 +19,18 @@ import React from 'react';
 type GameState = 'config' | 'loading' | 'testing' | 'results';
 
 const KatexDisplay = ({ math, block }: { math: string; block: boolean }) => {
-  const html = React.useMemo(() =>
-    katex.renderToString(math, {
-      throwOnError: false,
-      displayMode: block,
-      output: 'html',
-    }), [math, block]);
+    const html = React.useMemo(() => {
+        try {
+            return katex.renderToString(math, {
+                throwOnError: false,
+                displayMode: block,
+            });
+        } catch (error) {
+            console.error("Katex rendering error:", error);
+            return math; // Fallback to showing the raw string
+        }
+    }, [math, block]);
+
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
 };
 
@@ -33,20 +39,7 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
     <ReactMarkdown
       remarkPlugins={[remarkMath]}
       components={{
-        p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-        // Handle math rendering
-        code: ({node, inline, className, children, ...props}) => {
-            const match = /language-(\w+)/.exec(className || '')
-            if(!inline && match) {
-              return <pre className="bg-muted/50 p-3 rounded-md my-4 overflow-x-auto"><code {...props}>{String(children)}</code></pre>
-            }
-            
-            if (className === 'math-display' || className === 'math-inline') {
-                return <KatexDisplay math={String(children)} block={className === 'math-display'} />
-            }
-
-            return <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>{String(children)}</code>
-        },
+        p: ({ children }) => <p className="mb-2 last:mb-0 inline">{children}</p>,
         math: ({ value }) => <KatexDisplay math={value} block={true} />,
         inlineMath: ({ value }) => <KatexDisplay math={value} block={false} />
       }}
