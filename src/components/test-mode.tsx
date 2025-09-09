@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useTransition } from 'react';
@@ -13,26 +14,10 @@ import { CheckCircle2, XCircle, Sparkles, Loader2, Lightbulb } from 'lucide-reac
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css';
-import katex from 'katex';
+import { BlockMath, InlineMath } from 'react-katex';
 import React from 'react';
 
 type GameState = 'config' | 'loading' | 'testing' | 'results';
-
-const KatexDisplay = ({ math, block }: { math: string; block: boolean }) => {
-    const html = React.useMemo(() => {
-        try {
-            return katex.renderToString(math, {
-                throwOnError: false,
-                displayMode: block,
-            });
-        } catch (error) {
-            console.error("Katex rendering error:", error);
-            return math; // Fallback to showing the raw string
-        }
-    }, [math, block]);
-
-  return <span dangerouslySetInnerHTML={{ __html: html }} />;
-};
 
 const MarkdownDisplay = ({ content }: { content: string }) => {
   return (
@@ -40,8 +25,23 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
       remarkPlugins={[remarkMath]}
       components={{
         p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-        math: ({ children }) => <KatexDisplay math={String(children).trim()} block={true} />,
-        inlineMath: ({ children }) => <KatexDisplay math={String(children).trim()} block={false} />
+        code({node, inline, className, children, ...props}) {
+            if(node?.children[0]?.type === 'text') {
+                const math = node.children[0].value;
+                if(node.properties.inline) {
+                    return <InlineMath math={math} />;
+                } else {
+                    return <BlockMath math={math} />;
+                }
+            }
+            return (
+              <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>
+                {children}
+              </code>
+            )
+        },
+        math: ({ value }) => <BlockMath math={value} />,
+        inlineMath: ({ value }) => <InlineMath math={value} />
       }}
       className="prose prose-sm dark:prose-invert max-w-none"
     >

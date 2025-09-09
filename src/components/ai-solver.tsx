@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useActionState, useFormStatus } from "react"
@@ -10,7 +11,7 @@ import { Sparkles } from "lucide-react"
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css';
-import katex from 'katex';
+import { BlockMath, InlineMath } from 'react-katex';
 import React from "react";
 
 const initialState = {
@@ -28,22 +29,6 @@ function SubmitButton() {
   )
 }
 
-const KatexDisplay = ({ math, block }: { math: string; block: boolean }) => {
-    const html = React.useMemo(() => {
-        try {
-            return katex.renderToString(math, {
-                throwOnError: false,
-                displayMode: block,
-            });
-        } catch (error) {
-            console.error("Katex rendering error:", error);
-            return math; // Fallback to showing the raw string
-        }
-    }, [math, block]);
-
-    return <span dangerouslySetInnerHTML={{ __html: html }} />;
-};
-
 const MarkdownDisplay = ({ content }: { content: string }) => {
   return (
       <ReactMarkdown
@@ -56,15 +41,27 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
               ul: ({ children }) => <ul className="list-disc pl-6 my-4">{children}</ul>,
               ol: ({ children }) => <ol className="list-decimal pl-6 my-4">{children}</ol>,
               li: ({ children }) => <li className="mb-2">{children}</li>,
-              code: ({node, inline, className, children, ...props}) => {
+              code({node, inline, className, children, ...props}) {
                 const match = /language-(\w+)/.exec(className || '')
-                if (inline && !match) {
-                    return <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>{String(children)}</code>
+                if (!inline && match) {
+                    return <pre><code className={className} {...props}>{String(children)}</code></pre>
                 }
-                return <pre><code className={className} {...props}>{String(children)}</code></pre>
+                if(node?.children[0]?.type === 'text') {
+                    const math = node.children[0].value;
+                    if(node.properties.inline) {
+                        return <InlineMath math={math} />;
+                    } else {
+                        return <BlockMath math={math} />;
+                    }
+                }
+                return (
+                  <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>
+                    {children}
+                  </code>
+                )
               },
-              math: ({ children }) => <KatexDisplay math={String(children).trim()} block={true} />,
-              inlineMath: ({ children }) => <KatexDisplay math={String(children).trim()} block={false} />
+              math: ({ value }) => <BlockMath math={value} />,
+              inlineMath: ({ value }) => <InlineMath math={value} />
           }}
           className="prose prose-sm dark:prose-invert max-w-none"
       >

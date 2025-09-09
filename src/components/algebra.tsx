@@ -189,7 +189,7 @@ function PolynomialOperations() {
                 <CardTitle>Polynomial Operations</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-                <p className="text-muted-foreground">Add and subtract polynomials. Use standard notation like `3x^2 + 2x - 5`.</p>
+                <p className="text-muted-foreground">Add and subtract polynomials. Use standard notation like 3x<sup>2</sup> + 2x - 5.</p>
                 <div className="space-y-2">
                     <Label htmlFor="polyA">Polynomial A</Label>
                     <Input id="polyA" value={polyA} onChange={(e) => setPolyA(e.target.value)} />
