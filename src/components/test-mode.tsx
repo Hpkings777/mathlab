@@ -23,6 +23,7 @@ const KatexDisplay = ({ math, block }: { math: string; block: boolean }) => {
     katex.renderToString(math, {
       throwOnError: false,
       displayMode: block,
+      output: 'html',
     }), [math, block]);
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
 };
@@ -34,15 +35,20 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
       components={{
         p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
         // Handle math rendering
-        code: ({ node, inline, className, children, ...props }) => {
-          if (node?.type === 'element' && (node.properties?.className as string[])?.includes('math-display')) {
-            return <KatexDisplay math={String(children)} block={true} />;
-          }
-          if (node?.type === 'element' && (node.properties?.className as string[])?.includes('math-inline')) {
-            return <KatexDisplay math={String(children)} block={false} />;
-          }
-          return <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>{children}</code>;
+        code: ({node, inline, className, children, ...props}) => {
+            const match = /language-(\w+)/.exec(className || '')
+            if(!inline && match) {
+              return <pre className="bg-muted/50 p-3 rounded-md my-4 overflow-x-auto"><code {...props}>{String(children)}</code></pre>
+            }
+            
+            if (className === 'math-display' || className === 'math-inline') {
+                return <KatexDisplay math={String(children)} block={className === 'math-display'} />
+            }
+
+            return <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>{String(children)}</code>
         },
+        math: ({ value }) => <KatexDisplay math={value} block={true} />,
+        inlineMath: ({ value }) => <KatexDisplay math={value} block={false} />
       }}
       className="prose prose-sm dark:prose-invert max-w-none"
     >

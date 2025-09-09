@@ -10,8 +10,6 @@ import { Sparkles } from "lucide-react"
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css';
-// Note: The original 'react-katex' library has issues with the latest React versions.
-// Using a simple wrapper around KaTeX for better compatibility.
 import katex from 'katex';
 import React from "react";
 
@@ -59,21 +57,17 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
               code: ({node, inline, className, children, ...props}) => {
                 const match = /language-(\w+)/.exec(className || '')
                 if(!inline && match) {
-                  return <pre className="bg-muted/50 p-3 rounded-md my-4 overflow-x-auto"><code {...props}>{children}</code></pre>
+                  return <pre className="bg-muted/50 p-3 rounded-md my-4 overflow-x-auto"><code {...props}>{String(children)}</code></pre>
                 }
                 
-                // Handle math. We need to distinguish between inline and block math.
-                // remark-math will pass 'math' for block and 'inlineMath' for inline.
-                // We check the node type that react-markdown gives us.
-                if (node?.type === 'element' && (node.properties?.className as string[])?.includes('math-display')) {
-                    return <KatexDisplay math={String(children)} block={true} />
-                }
-                 if (node?.type === 'element' && (node.properties?.className as string[])?.includes('math-inline')) {
-                   return <KatexDisplay math={String(children)} block={false} />
+                if (className === 'math-display' || className === 'math-inline') {
+                    return <KatexDisplay math={String(children)} block={className === 'math-display'} />
                 }
 
-                return <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>{children}</code>
+                return <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>{String(children)}</code>
               },
+              math: ({ value }) => <KatexDisplay math={value} block={true} />,
+              inlineMath: ({ value }) => <KatexDisplay math={value} block={false} />
           }}
           className="prose prose-sm dark:prose-invert max-w-none"
       >
