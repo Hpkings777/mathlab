@@ -28,7 +28,7 @@ const prompt = ai.definePrompt({
   name: 'aiStepByStepSolverPrompt',
   input: {schema: AIStepByStepSolverInputSchema},
   output: {schema: AIStepByStepSolverOutputSchema},
-  prompt: `You are an expert math tutor. Provide a step-by-step solution to the given problem.
+  prompt: `You are an expert math tutor specializing in the Indian CBSE syllabus. Provide a detailed, step-by-step solution to the given problem, following the methods and formats taught in CBSE textbooks.
 
   Format your response using Markdown. Use headings, lists, and code blocks for equations to ensure the output is clear, organized, and easy to read.
 
