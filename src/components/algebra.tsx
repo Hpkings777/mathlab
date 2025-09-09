@@ -76,7 +76,7 @@ function QuadraticSolver() {
         <CardTitle>Quadratic Equation Solver</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm">Enter any algebraic equation. The AI will simplify it and solve for x if it&apos;s a quadratic equation.</p>
+        <p className="text-sm text-foreground">Enter any algebraic equation. The AI will simplify it and solve for x if it&apos;s a quadratic equation.</p>
         <div className="space-y-2">
             <Label htmlFor="equation">Equation</Label>
             <Textarea 

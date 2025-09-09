@@ -25,23 +25,14 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
       remarkPlugins={[remarkMath]}
       components={{
         p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-        code({node, inline, className, children, ...props}) {
-            if(node?.children[0]?.type === 'text') {
-                const math = node.children[0].value;
-                if(node.properties.inline) {
-                    return <InlineMath math={math} />;
-                } else {
-                    return <BlockMath math={math} />;
-                }
-            }
-            return (
-              <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>
-                {children}
-              </code>
-            )
+        math: ({ children }) => {
+          const latex = String(children);
+          return <BlockMath math={latex} />;
         },
-        math: ({ value }) => <BlockMath math={value} />,
-        inlineMath: ({ value }) => <InlineMath math={value} />
+        inlineMath: ({ children }) => {
+          const latex = String(children);
+          return <InlineMath math={latex} />;
+        }
       }}
       className="prose prose-sm dark:prose-invert max-w-none"
     >
@@ -235,7 +226,7 @@ export default function TestMode() {
                         <div className="font-medium">
                             <MarkdownDisplay content={q.questionText} />
                         </div>
-                        <p>Your answer: <span className={userAnswers[index] === q.correctAnswerIndex ? 'text-green-500' : 'text-destructive'}><MarkdownDisplay content={q.options[userAnswers[index]!]} /></span></p>
+                        <p>Your answer: <span className={userAnswers[index] === q.correctAnswerIndex ? 'text-green-500' : 'text-destructive'}>{userAnswers[index] !== null ? <MarkdownDisplay content={q.options[userAnswers[index]!]} /> : "No answer"}</span></p>
                         <p>Correct answer: <span className="text-green-500"><MarkdownDisplay content={q.options[q.correctAnswerIndex]} /></span></p>
                         <Card className="bg-background/50">
                             <CardHeader className="flex-row items-center gap-2 space-y-0">

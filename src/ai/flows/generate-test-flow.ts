@@ -11,10 +11,10 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const QuestionSchema = z.object({
-  questionText: z.string().describe('The question being asked, formatted in Markdown with KaTeX for math.'),
-  options: z.array(z.string()).describe('An array of 4 possible answers.'),
+  questionText: z.string().describe('The question being asked, formatted in Markdown with LaTeX.'),
+  options: z.array(z.string()).describe('An array of 4 possible answers, formatted in Markdown with LaTeX.'),
   correctAnswerIndex: z.number().describe('The 0-based index of the correct answer in the options array.'),
-  explanation: z.string().describe('A detailed step-by-step explanation for how to arrive at the correct answer, formatted in Markdown with KaTeX for math.'),
+  explanation: z.string().describe('A detailed step-by-step explanation for how to arrive at the correct answer, formatted in Markdown with LaTeX.'),
 });
 export type Question = z.infer<typeof QuestionSchema>;
 
@@ -44,7 +44,7 @@ const prompt = ai.definePrompt({
   2. Provide four distinct options.
   3. Indicate the correct answer's index.
   4. Write a detailed, step-by-step explanation for the solution, as taught in CBSE textbooks.
-  5. Format all mathematical expressions using KaTeX syntax (e.g., \\frac{a}{b}, x^2, \\sqrt{16}). Use double backslashes for KaTeX.
+  5. Format all mathematical expressions using standard LaTeX syntax. Use $$...$$ for block-level equations and $...$ for inline math.
   `,
 });
 
