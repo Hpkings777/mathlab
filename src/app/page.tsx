@@ -39,6 +39,7 @@ import AiSolver from '@/components/ai-solver';
 import LinearAlgebra from '@/components/linear-algebra';
 import Algebra from '@/components/algebra';
 import Learn from '@/components/learn';
+import TestMode from '@/components/test-mode';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
@@ -86,6 +87,8 @@ export default function Home() {
         return <Algebra />;
       case 'learn':
         return <Learn />;
+      case 'test-mode':
+        return <TestMode />;
       case 'geometry':
         return <PlaceholderModule title="Geometry" />;
       case 'trigonometry':
@@ -94,8 +97,6 @@ export default function Home() {
         return <PlaceholderModule title="Calculus" />;
       case 'probability':
         return <PlaceholderModule title="Probability & Statistics" />;
-      case 'test-mode':
-        return <PlaceholderModule title="Test Mode" />;
       default:
         return <Algebra />;
     }
