@@ -31,19 +31,18 @@ function SubmitButton() {
 const KatexDisplay = ({ math, block }: { math: string, block: boolean }) => {
     const html = React.useMemo(() => {
         try {
-            return katex.renderToString(math, {
+            return katex.renderToString(String(math), { // Use String() to be safe
                 throwOnError: false,
                 displayMode: block,
             });
         } catch (error) {
             console.error("Katex rendering error:", error);
-            return math; // Fallback to showing the raw string
+            return String(math); // Fallback to showing the raw string
         }
     }, [math, block]);
 
     return <span dangerouslySetInnerHTML={{ __html: html }} />;
 };
-
 
 const MarkdownDisplay = ({ content }: { content: string }) => {
   return (
@@ -58,10 +57,16 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
               ol: ({ children }) => <ol className="list-decimal pl-6 my-4">{children}</ol>,
               li: ({ children }) => <li className="mb-2">{children}</li>,
               code: ({node, inline, className, children, ...props}) => {
-                return <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>{String(children)}</code>
+                // This will handle inline code blocks that are not math
+                const match = /language-(\w+)/.exec(className || '')
+                if (inline && !match) {
+                    return <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>{String(children)}</code>
+                }
+                // This is for larger code blocks, you can add a syntax highlighter here if needed
+                return <pre><code className={className} {...props}>{String(children)}</code></pre>
               },
-              math: ({ value }) => <KatexDisplay math={value} block={true} />,
-              inlineMath: ({ value }) => <KatexDisplay math={value} block={false} />
+              math: ({ children }) => <KatexDisplay math={String(children)} block={true} />,
+              inlineMath: ({ children }) => <KatexDisplay math={String(children)} block={false} />
           }}
           className="prose prose-sm dark:prose-invert max-w-none"
       >
