@@ -21,13 +21,13 @@ type GameState = 'config' | 'loading' | 'testing' | 'results';
 const KatexDisplay = ({ math, block }: { math: string; block: boolean }) => {
     const html = React.useMemo(() => {
         try {
-            return katex.renderToString(String(math), {
+            return katex.renderToString(math, {
                 throwOnError: false,
                 displayMode: block,
             });
         } catch (error) {
             console.error("Katex rendering error:", error);
-            return String(math); // Fallback to showing the raw string
+            return math; // Fallback to showing the raw string
         }
     }, [math, block]);
 
@@ -39,9 +39,9 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
     <ReactMarkdown
       remarkPlugins={[remarkMath]}
       components={{
-        p: ({ children }) => <p className="mb-2 last:mb-0 inline">{children}</p>,
-        math: ({ children }) => <KatexDisplay math={String(children)} block={true} />,
-        inlineMath: ({ children }) => <KatexDisplay math={String(children)} block={false} />
+        p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+        math: ({ children }) => <KatexDisplay math={String(children).trim()} block={true} />,
+        inlineMath: ({ children }) => <KatexDisplay math={String(children).trim()} block={false} />
       }}
       className="prose prose-sm dark:prose-invert max-w-none"
     >
