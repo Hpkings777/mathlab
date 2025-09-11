@@ -9,12 +9,14 @@ export interface Question {
   explanation: string;
 }
 
+export type ContentItem = string | { type: 'mnemonic' | 'example' | 'tip'; content: string; title: string; } | { type: 'question', question: Question};
+
+
 export interface Topic {
   title: string;
   icon: LucideIcon;
   description: string;
-  content: (string | { type: 'mnemonic' | 'example' | 'tip'; content: string; title: string; })[];
-  questions: Question[];
+  content: ContentItem[];
 }
 
 export interface Course {

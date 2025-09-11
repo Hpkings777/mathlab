@@ -1,12 +1,4 @@
 
-import {
-  Sigma,
-  Orbit,
-  Pi,
-  Baseline,
-  AreaChart,
-  Grid3x3,
-} from 'lucide-react';
 import { algebraCourse } from './courses/algebra';
 import { geometryCourse } from './courses/geometry';
 import { trigonometryCourse } from './courses/trigonometry';

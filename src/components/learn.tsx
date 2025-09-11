@@ -1,86 +1,202 @@
 
-"use client";
+'use client';
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { BrainCircuit, Lightbulb, Rocket } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { Course, Topic, ContentItem, Question } from '@/lib/course';
+import { useState } from 'react';
+import 'katex/dist/katex.min.css';
+import { BlockMath, InlineMath } from 'react-katex';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { Lightbulb, CheckCircle, XCircle } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import React from 'react';
 
-const learningContent = [
-    {
-        title: "Mastering Order of Operations (PEMDAS)",
-        icon: BrainCircuit,
-        description: "A fun way to remember the correct order for solving math problems.",
-        mnemonic: "Please Excuse My Dear Aunt Sally",
-        steps: [
-            { title: "P - Parentheses", description: "Always solve what's inside parentheses first. (Like a VIP lounge!)" },
-            { title: "E - Exponents", description: "Next, tackle any exponents or square roots. (The power-ups!)" },
-            { title: "M & D - Multiplication and Division", description: "Then, work through multiplication and division from left to right. They're best friends and have equal priority." },
-            { title: "A & S - Addition and Subtraction", description: "Finally, do all the addition and subtraction from left to right. They're also a pair." }
-        ],
-        example: "Solve: 10 + (2 * 6)² / 4 - 8"
-    },
-    {
-        title: "Intro to Quadratic Equations",
-        icon: Rocket,
-        description: "Blast off with the basics of quadratic equations!",
-        content: "A quadratic equation is any equation that can be written in the form ax² + bx + c = 0, where a, b, and c are numbers (and 'a' isn't zero). Think of it as the secret formula for parabolas - those cool U-shaped curves. You can solve them using the Quadratic Formula, which is like a master key!"
-    }
-]
-
-export default function Learn() {
+const MarkdownDisplay = ({ content }: { content: string }) => {
     return (
-        <div className="grid gap-6">
-            <h1 className="text-3xl font-bold">Learn with MathLab</h1>
-            <p className="text-lg text-muted-foreground">Simple, fun, and memorable ways to learn key math concepts. Level up your skills!</p>
-            
-            <Accordion type="single" collapsible className="w-full">
-                {learningContent.map((item, index) => (
-                    <AccordionItem value={`item-${index}`} key={index}>
-                        <AccordionTrigger className="text-xl">
-                            <div className="flex items-center gap-3">
-                                <item.icon className="h-6 w-6 text-primary" />
-                                {item.title}
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="pl-6 border-l-2 border-primary/50 ml-3">
-                            <p className="text-muted-foreground mt-2 mb-4">{item.description}</p>
-                            
-                            {item.mnemonic && (
-                                 <Card className="my-4 bg-muted/50">
-                                    <CardHeader>
-                                        <CardTitle className="text-lg flex items-center gap-2"><Lightbulb className="h-5 w-5 text-yellow-400" /> Mnemonic</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <p className="text-2xl font-bold text-center text-primary tracking-tight">{item.mnemonic}</p>
-                                    </CardContent>
-                                </Card>
-                            )}
-
-                            {item.steps && (
-                                <div className="space-y-3 mt-4">
-                                    {item.steps.map((step, stepIndex) => (
-                                        <div key={stepIndex}>
-                                            <h4 className="font-semibold">{step.title}</h4>
-                                            <p className="text-sm text-muted-foreground">{step.description}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-
-                            {item.content && (
-                                <p className="mt-2">{item.content}</p>
-                            )}
-                             {item.example && (
-                                <div className="mt-4 p-4 border rounded-md bg-background">
-                                    <h4 className="font-semibold mb-2">Example:</h4>
-                                    <p className="font-mono text-center bg-muted/30 p-2 rounded-md">{item.example}</p>
-                                </div>
-                            )}
-                        </AccordionContent>
-                    </AccordionItem>
-                ))}
-            </Accordion>
-        </div>
+      <ReactMarkdown
+        remarkPlugins={[remarkMath]}
+        components={{
+          p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
+          math: ({ children }) => {
+            const math = String(children).trim();
+            return <BlockMath math={math} />;
+          },
+          inlineMath: ({ children }) => {
+            const math = String(children).trim();
+            return <InlineMath math={math} />;
+          },
+        }}
+        className="prose prose-sm dark:prose-invert max-w-none"
+      >
+        {content}
+      </ReactMarkdown>
     );
-}
+  };
+  
 
+const QuestionCard = ({ question }: { question: Question }) => {
+    const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+    const [isSubmitted, setIsSubmitted] = useState(false);
+    const isCorrect = selectedAnswer === question.correctAnswer;
+  
+    const handleSubmit = () => {
+      if (selectedAnswer !== null) {
+        setIsSubmitted(true);
+      }
+    };
+  
+    return (
+      <Card className="my-4 bg-muted/20">
+        <CardHeader>
+            <CardTitle className='text-lg'>Quick Check</CardTitle>
+        </CardHeader>
+        <CardContent>
+            <div className="mb-4">
+                <MarkdownDisplay content={question.questionText} />
+            </div>
+            <RadioGroup
+                onValueChange={(val) => {
+                    setSelectedAnswer(val);
+                    setIsSubmitted(false);
+                }}
+                value={selectedAnswer ?? undefined}
+                disabled={isSubmitted}
+                className="space-y-2"
+            >
+                {question.options?.map((option: string, index: number) => (
+                <div key={index} className="flex items-center space-x-3 rounded-md border p-3 has-[:checked]:border-primary">
+                    <RadioGroupItem value={option} id={`${question.questionText}-${index}`} />
+                    <Label htmlFor={`${question.questionText}-${index}`} className="flex-1 cursor-pointer">
+                        <MarkdownDisplay content={option} />
+                    </Label>
+                </div>
+                ))}
+            </RadioGroup>
+            <Button onClick={handleSubmit} disabled={isSubmitted || selectedAnswer === null} className="mt-4">
+                Check Answer
+            </Button>
+            {isSubmitted && (
+                <div className="mt-4">
+                {isCorrect ? (
+                    <div className="flex items-center text-green-500 font-bold">
+                    <CheckCircle className="mr-2" /> Correct!
+                    </div>
+                ) : (
+                    <div className="flex items-center text-destructive font-bold">
+                    <XCircle className="mr-2" /> Incorrect. The correct answer is: <div className='ml-2'><MarkdownDisplay content={question.correctAnswer as string} /></div>
+                    </div>
+                )}
+                <div className="mt-2 text-sm text-muted-foreground prose prose-sm dark:prose-invert max-w-none">
+                    <p className='font-bold mt-2'>Explanation:</p>
+                    <MarkdownDisplay content={question.explanation} />
+                </div>
+                </div>
+            )}
+        </CardContent>
+      </Card>
+    );
+};
+
+const ContentBlock = ({ item, index }: { item: ContentItem, index: number }) => {
+    if (typeof item === 'string') {
+      return <div className='prose prose-sm dark:prose-invert max-w-none mb-4'><MarkdownDisplay content={item} /></div>;
+    }
+  
+    switch (item.type) {
+      case 'mnemonic':
+        return (
+          <div
+            key={index}
+            className="my-4 rounded-lg bg-yellow-100/20 p-4 dark:bg-yellow-900/20"
+          >
+            <h4 className="flex items-center font-bold text-yellow-600 dark:text-yellow-400">
+              <Lightbulb className="mr-2 h-5 w-5" />
+              {item.title}
+            </h4>
+            <div className="mt-2 text-center text-lg font-semibold italic prose prose-sm dark:prose-invert max-w-none">
+              <MarkdownDisplay content={`"${item.content}"`} />
+            </div>
+          </div>
+        );
+      case 'example':
+        return (
+          <div
+            key={index}
+            className="my-4 rounded-lg bg-muted/50 p-4"
+          >
+            <h4 className="font-bold">{item.title}</h4>
+            <div className="mt-2 prose prose-sm dark:prose-invert max-w-none">
+              <MarkdownDisplay content={item.content} />
+            </div>
+          </div>
+        );
+      case 'tip':
+        return (
+          <div
+            key={index}
+            className="my-4 rounded-lg border border-blue-500/50 bg-blue-500/10 p-4"
+          >
+            <h4 className="font-bold text-blue-600 dark:text-blue-400">
+              {item.title}
+            </h4>
+            <div className="mt-2 prose prose-sm dark:prose-invert max-w-none">
+                 <MarkdownDisplay content={item.content} />
+            </div>
+          </div>
+        );
+      case 'question':
+          return <QuestionCard question={item.question} />
+      default:
+        return null;
+    }
+};
+
+export default function Learn({ module }: { module: Course }) {
+  return (
+    <Card className="flex flex-col">
+      <CardHeader>
+        <CardTitle className="text-3xl font-bold">{module.title}</CardTitle>
+        <CardDescription>{module.description}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex-grow">
+        <Accordion type="single" collapsible className="w-full" defaultValue={module.topics[0].title}>
+          {module.topics.map((topic) => (
+            <AccordionItem key={topic.title} value={topic.title}>
+              <AccordionTrigger className='text-xl'>
+                <div className='flex items-center gap-3'>
+                    <topic.icon className="h-6 w-6 text-primary" />
+                    {topic.title}
+                </div>
+                </AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-4 pt-4 border-l-2 border-primary/50 ml-3 pl-6">
+                  <p className="text-muted-foreground">{topic.description}</p>
+                  <div>
+                    {topic.content.map((item, index) => (
+                      <ContentBlock key={index} item={item} index={index} />
+                    ))}
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </CardContent>
+    </Card>
+  );
+}

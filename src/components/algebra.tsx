@@ -11,6 +11,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Sparkles } from 'lucide-react';
 import { simplifyEquation } from '@/ai/flows/simplify-equation-flow';
+import Learn from './learn';
+import { algebraCourse } from '@/lib/courses/algebra';
 
 type SolverState = {
     roots: string | null;
@@ -76,7 +78,7 @@ function QuadraticSolver() {
         <CardTitle>Quadratic Equation Solver</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-foreground">Enter any algebraic equation. The AI will simplify it and solve for x if it&apos;s a quadratic equation.</p>
+        <p className="text-foreground">Enter any algebraic equation. The AI will simplify it and solve for x if it&apos;s a quadratic equation.</p>
         <div className="space-y-2">
             <Label htmlFor="equation">Equation</Label>
             <Textarea 
@@ -262,10 +264,11 @@ export default function Algebra() {
     <div className="grid gap-6">
       <h1 className="text-3xl font-bold">Algebra</h1>
       <Tabs defaultValue="solver">
-        <TabsList>
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="solver">Quadratic Solver</TabsTrigger>
           <TabsTrigger value="polynomials">Polynomials</TabsTrigger>
           <TabsTrigger value="factorization">Factorization</TabsTrigger>
+          <TabsTrigger value="learn">Learn</TabsTrigger>
         </TabsList>
         <TabsContent value="solver">
           <QuadraticSolver />
@@ -276,9 +279,10 @@ export default function Algebra() {
         <TabsContent value="factorization">
           <Factorization />
         </TabsContent>
+        <TabsContent value="learn">
+            <Learn module={algebraCourse} />
+        </TabsContent>
       </Tabs>
     </div>
   );
 }
-
-    

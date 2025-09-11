@@ -37,7 +37,6 @@ import FormulaLibrary from '@/components/formula-library';
 import AiSolver from '@/components/ai-solver';
 import LinearAlgebra from '@/components/linear-algebra';
 import Algebra from '@/components/algebra';
-import Courses from '@/components/courses';
 import TestMode from '@/components/test-mode';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -53,8 +52,7 @@ type Module =
   | 'graphing'
   | 'formulas'
   | 'ai-solver'
-  | 'test-mode'
-  | 'courses';
+  | 'test-mode';
 
 const PlaceholderModule = ({ title }: { title: string }) => (
   <Card>
@@ -63,9 +61,7 @@ const PlaceholderModule = ({ title }: { title: string }) => (
     </CardHeader>
     <CardContent>
       <p className="text-muted-foreground">
-        This module is under construction. Check out the{' '}
-        <span className="font-semibold text-primary">Courses</span> section for
-        interactive lessons on this topic!
+        This module is under construction.
       </p>
     </CardContent>
   </Card>
@@ -88,8 +84,6 @@ export default function Home() {
         return <LinearAlgebra />;
       case 'algebra':
         return <Algebra />;
-      case 'courses':
-        return <Courses />;
       case 'test-mode':
         return <TestMode />;
       case 'geometry':
@@ -179,16 +173,6 @@ export default function Home() {
 
             <Separator className="my-2" />
 
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                onClick={() => setActiveModule('courses')}
-                isActive={activeModule === 'courses'}
-                tooltip="Courses"
-              >
-                <BookOpen />
-                <span>Courses</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={() => setActiveModule('graphing')}
