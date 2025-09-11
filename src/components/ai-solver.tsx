@@ -34,19 +34,21 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
     <ReactMarkdown
       remarkPlugins={[remarkMath]}
       components={{
-        p: ({ children }) => <p className="mb-4 last:mb-0">{children}</p>,
-        h1: ({ children }) => <h1 className="text-2xl font-bold my-4">{children}</h1>,
-        h2: ({ children }) => <h2 className="text-xl font-bold my-3">{children}</h2>,
-        h3: ({ children }) => <h3 className="text-lg font-semibold my-2">{children}</h3>,
-        ul: ({ children }) => <ul className="list-disc pl-6 my-4">{children}</ul>,
-        ol: ({ children }) => <ol className="list-decimal pl-6 my-4">{children}</ol>,
-        li: ({ children }) => <li className="mb-2">{children}</li>,
-        math: ({ children, ...props }) => {
-          return <BlockMath math={String(children).replace(/\\/g, '\\\\')} {...props} />;
+        p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
+        h1: ({ node, ...props }) => <h1 className="text-2xl font-bold my-4" {...props} />,
+        h2: ({ node, ...props }) => <h2 className="text-xl font-bold my-3" {...props} />,
+        h3: ({ node, ...props }) => <h3 className="text-lg font-semibold my-2" {...props} />,
+        ul: ({ node, ...props }) => <ul className="list-disc pl-6 my-4" {...props} />,
+        ol: ({ node, ...props }) => <ol className="list-decimal pl-6 my-4" {...props} />,
+        li: ({ node, ...props }) => <li className="mb-2" {...props} />,
+        math: ({ children }) => {
+          const math = String(children);
+          return <BlockMath math={math} />;
         },
-        inlineMath: ({ children, ...props }) => {
-          return <InlineMath math={String(children).replace(/\\/g, '\\\\')} {...props} />;
-        }
+        inlineMath: ({ children }) => {
+          const math = String(children);
+          return <InlineMath math={math} />;
+        },
       }}
       className="prose prose-sm dark:prose-invert max-w-none"
     >
@@ -54,6 +56,7 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
     </ReactMarkdown>
   );
 };
+
 
 export default function AiSolver() {
   const [state, formAction] = useActionState(solveProblemAction, initialState)
@@ -94,3 +97,5 @@ export default function AiSolver() {
     </div>
   )
 }
+
+    

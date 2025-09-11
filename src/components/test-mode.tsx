@@ -24,13 +24,15 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
     <ReactMarkdown
       remarkPlugins={[remarkMath]}
       components={{
-        p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-        math: ({ children, ...props }) => {
-          return <BlockMath math={String(children).replace(/\\/g, '\\\\')} {...props} />;
+        p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
+        math: ({ children }) => {
+          const math = String(children);
+          return <BlockMath math={math} />;
         },
-        inlineMath: ({ children, ...props }) => {
-          return <InlineMath math={String(children).replace(/\\/g, '\\\\')} {...props} />;
-        }
+        inlineMath: ({ children }) => {
+          const math = String(children);
+          return <InlineMath math={math} />;
+        },
       }}
       className="prose prose-sm dark:prose-invert max-w-none"
     >
@@ -38,6 +40,7 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
     </ReactMarkdown>
   );
 };
+
 
 export default function TestMode() {
   const [gameState, setGameState] = useState<GameState>('config');
@@ -250,3 +253,5 @@ export default function TestMode() {
 
   return null;
 }
+
+    
