@@ -1,11 +1,14 @@
+
 "use client";
 
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Plus, Minus, X } from 'lucide-react';
+import { Plus, Minus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { linearAlgebraCourse } from '@/lib/courses/linear-algebra';
+import ModulePage from './module-page';
 
 const MatrixInput = ({ matrix, setMatrix, title }: { matrix: number[][], setMatrix: (matrix: number[][]) => void, title: string }) => {
   const { toast } = useToast();
@@ -72,7 +75,7 @@ const MatrixInput = ({ matrix, setMatrix, title }: { matrix: number[][], setMatr
   )
 }
 
-export default function LinearAlgebra() {
+const LinearAlgebraTools = () => {
   const [matrixA, setMatrixA] = useState([[1, 2], [3, 4]]);
   const [matrixB, setMatrixB] = useState([[5, 6], [7, 8]]);
   const [result, setResult] = useState<number[][] | string>('');
@@ -159,5 +162,17 @@ export default function LinearAlgebra() {
         </Card>
       )}
     </div>
-  );
+  )
+}
+
+export default function LinearAlgebra() {
+    return (
+      <ModulePage
+          title="Linear Algebra"
+          tool={<LinearAlgebraTools />}
+          course={linearAlgebraCourse}
+          defaultTab='tools'
+          toolTitle='Matrix Operations'
+      />
+    );
 }

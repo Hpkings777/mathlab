@@ -15,6 +15,7 @@ import {
   AreaChart,
   Grid3x3,
   BookOpen,
+  Triangle,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { AnimatedLogo } from '@/components/icons';
@@ -37,6 +38,10 @@ import FormulaLibrary from '@/components/formula-library';
 import AiSolver from '@/components/ai-solver';
 import LinearAlgebra from '@/components/linear-algebra';
 import Algebra from '@/components/algebra';
+import Geometry from '@/components/geometry';
+import Trigonometry from '@/components/trigonometry';
+import Calculus from '@/components/calculus';
+import Probability from '@/components/probability';
 import TestMode from '@/components/test-mode';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -87,13 +92,13 @@ export default function Home() {
       case 'test-mode':
         return <TestMode />;
       case 'geometry':
-        return <PlaceholderModule title="Geometry" />;
+        return <Geometry />;
       case 'trigonometry':
-        return <PlaceholderModule title="Trigonometry" />;
+        return <Trigonometry />;
       case 'calculus':
-        return <PlaceholderModule title="Calculus" />;
+        return <Calculus />;
       case 'probability':
-        return <PlaceholderModule title="Probability & Statistics" />;
+        return <Probability />;
       default:
         return <Algebra />;
     }
@@ -126,7 +131,7 @@ export default function Home() {
                 isActive={activeModule === 'geometry'}
                 tooltip="Geometry"
               >
-                <Orbit />
+                <Triangle />
                 <span>Geometry</span>
               </SidebarMenuButton>
             </SidebarMenuItem>

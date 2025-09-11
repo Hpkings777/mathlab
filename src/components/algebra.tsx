@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useTransition } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -11,8 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Sparkles } from 'lucide-react';
 import { simplifyEquation } from '@/ai/flows/simplify-equation-flow';
-import Learn from './learn';
 import { algebraCourse } from '@/lib/courses/algebra';
+import ModulePage from './module-page';
 
 type SolverState = {
     roots: string | null;
@@ -258,31 +257,23 @@ function Factorization() {
     )
 }
 
+const AlgebraTools = () => (
+    <div className='grid gap-6'>
+        <QuadraticSolver />
+        <PolynomialOperations />
+        <Factorization />
+    </div>
+);
+
 
 export default function Algebra() {
   return (
-    <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">Algebra</h1>
-      <Tabs defaultValue="solver">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="solver">Quadratic Solver</TabsTrigger>
-          <TabsTrigger value="polynomials">Polynomials</TabsTrigger>
-          <TabsTrigger value="factorization">Factorization</TabsTrigger>
-          <TabsTrigger value="learn">Learn</TabsTrigger>
-        </TabsList>
-        <TabsContent value="solver">
-          <QuadraticSolver />
-        </TabsContent>
-        <TabsContent value="polynomials">
-          <PolynomialOperations />
-        </TabsContent>
-        <TabsContent value="factorization">
-          <Factorization />
-        </TabsContent>
-        <TabsContent value="learn">
-            <Learn module={algebraCourse} />
-        </TabsContent>
-      </Tabs>
-    </div>
+    <ModulePage
+        title="Algebra"
+        tool={<AlgebraTools />}
+        course={algebraCourse}
+        defaultTab='tools'
+        toolTitle='Solvers'
+    />
   );
 }
