@@ -4,54 +4,56 @@ import { Pi } from 'lucide-react';
 
 export const trigonometryCourse: Course = {
   title: 'Trigonometry',
-  description: 'Introduction to trigonometric ratios and identities.',
+  description: 'Master the magic of angles and triangles with sin, cos, and tan. 📐✨',
   grade: 10,
   topics: [
     {
       title: 'Trigonometric Ratios',
       icon: Pi,
       description:
-        'Understand the relationships between the angles and sides of a right-angled triangle.',
+        'Get to know the three musketeers of trigonometry: Sine, Cosine, and Tangent.',
       content: [
-        'The main trigonometric ratios are Sine (sin), Cosine (cos), and Tangent (tan).',
+        'Trigonometry is all about the relationship between the angles and side lengths of right-angled triangles.',
         {
           type: 'mnemonic',
           title: 'SOH CAH TOA',
           content:
-            'SOH: Sin(θ) = Opposite/Hypotenuse, CAH: Cos(θ) = Adjacent/Hypotenuse, TOA: Tan(θ) = Opposite/Adjacent.',
+            "This is the most famous mnemonic in all of math! It's the key to remembering the main ratios:\n\n*   **SOH**: **S**in(θ) = **O**pposite / **H**ypotenuse\n*   **CAH**: **C**os(θ) = **A**djacent / **H**ypotenuse\n*   **TOA**: **T**an(θ) = **O**pposite / **A**djacent",
         },
-      ],
-      questions: [
         {
-          questionText: 'If $cos(A) = 4/5$, then the value of $tan(A)$ is?',
-          questionType: 'multiple-choice',
-          options: ['3/5', '3/4', '4/3', '5/3'],
-          correctAnswer: '3/4',
-          explanation:
-            'Given cos(A) = 4/5 (Adjacent/Hypotenuse). By Pythagoras theorem, Opposite = $\\sqrt{5^2 - 4^2} = \\sqrt{9} = 3$. So, tan(A) = Opposite/Adjacent = 3/4.',
+          type: 'question',
+          question: {
+            questionText: 'In a right-angled triangle, if $cos(A) = 4/5$, what is the value of $tan(A)$?',
+            questionType: 'multiple-choice',
+            options: ['3/5', '3/4', '4/3', '5/3'],
+            correctAnswer: '3/4',
+            explanation:
+              'From SOH CAH TOA, we know that cos(A) = Adjacent/Hypotenuse. So, we have a triangle where the adjacent side is 4 and the hypotenuse is 5.\n\nTo find the opposite side, we use the Pythagorean theorem: $a^2 + b^2 = c^2$. \n$Opposite^2 + 4^2 = 5^2$\n$Opposite^2 + 16 = 25$\n$Opposite^2 = 9$\n$Opposite = 3$.\n\nNow we can find tan(A) = Opposite/Adjacent = 3/4. Done!',
+          },
         },
       ],
     },
     {
       title: 'Trigonometric Identities',
       icon: Pi,
-      description: 'Learn and apply fundamental trigonometric identities.',
+      description: 'Learn the fundamental equations that are always true in trigonometry. These are your superpowers.',
       content: [
-        'Trigonometric identities are equations that are true for all values of the variables involved.',
+        'Trigonometric identities are special equations that are true for *all* values of the angles involved. The most important one is the Pythagorean Identity.',
         {
           type: 'example',
-          title: 'Pythagorean Identity',
-          content: 'sin²(θ) + cos²(θ) = 1',
+          title: 'The #1 Identity: Pythagorean Identity',
+          content: '$$sin²(θ) + cos²(θ) = 1$$\nThis identity comes directly from the Pythagorean theorem and is the foundation for many other proofs.',
         },
-      ],
-      questions: [
         {
-          questionText: 'The value of $(sec(A) + tan(A))(1 - sin(A))$ is?',
-          questionType: 'multiple-choice',
-          options: ['sin(A)', 'cos(A)', 'sec(A)', 'cosec(A)'],
-          correctAnswer: 'cos(A)',
-          explanation:
-            '$(1/cos(A) + sin(A)/cos(A))(1 - sin(A)) = ((1+sin(A))/cos(A))(1-sin(A)) = (1-sin²(A))/cos(A) = cos²(A)/cos(A) = cos(A)$.',
+          type: 'question',
+          question: {
+            questionText: 'Can you simplify the expression $(sec(A) + tan(A))(1 - sin(A))$?',
+            questionType: 'multiple-choice',
+            options: ['sin(A)', 'cos(A)', 'sec(A)', '1'],
+            correctAnswer: 'cos(A)',
+            explanation:
+              "This looks scary, but it's just about substitution! Let's convert everything to sin and cos:\n\n$sec(A) = \\frac{1}{cos(A)}$ and $tan(A) = \\frac{sin(A)}{cos(A)}$\n\nSo, the expression becomes: $(\\frac{1}{cos(A)} + \\frac{sin(A)}{cos(A)})(1 - sin(A))$\n\nCombine the first part: $(\\frac{1+sin(A)}{cos(A)})(1-sin(A))$\n\nMultiply the tops: $\\frac{(1+sin(A))(1-sin(A))}{cos(A)}$\n\nRecognize the difference of squares on top? $(1-sin^2(A))$.\n\nSo we have: $\\frac{1-sin^2(A)}{cos(A)}$\n\nFrom our #1 identity, we know $1-sin^2(A) = cos^2(A)$.\n\nSo it becomes: $\\frac{cos^2(A)}{cos(A)} = cos(A)$. And that's our answer!",
+          },
         },
       ],
     },
