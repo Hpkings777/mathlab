@@ -101,7 +101,7 @@ const QuestionCard = ({ question }: { question: Question }) => {
                     <XCircle className="mr-2" /> Incorrect. The correct answer is: <div className='ml-2'><MarkdownDisplay content={question.correctAnswer as string} /></div>
                     </div>
                 )}
-                <div className="mt-2 text-sm text-muted-foreground prose prose-sm dark:prose-invert max-w-none">
+                <div className="mt-4 rounded-lg bg-background/50 p-4 prose prose-sm dark:prose-invert max-w-none">
                     <p className='font-bold mt-2'>Explanation:</p>
                     <MarkdownDisplay content={question.explanation} />
                 </div>
