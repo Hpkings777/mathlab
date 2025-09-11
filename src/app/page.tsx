@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -11,8 +12,6 @@ import {
   Orbit,
   FlaskConical,
   Baseline,
-  Type,
-  Component,
   AreaChart,
   Grid3x3,
   BookOpen,
@@ -38,7 +37,7 @@ import FormulaLibrary from '@/components/formula-library';
 import AiSolver from '@/components/ai-solver';
 import LinearAlgebra from '@/components/linear-algebra';
 import Algebra from '@/components/algebra';
-import Learn from '@/components/learn';
+import Courses from '@/components/courses';
 import TestMode from '@/components/test-mode';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -55,7 +54,7 @@ type Module =
   | 'formulas'
   | 'ai-solver'
   | 'test-mode'
-  | 'learn';
+  | 'courses';
 
 const PlaceholderModule = ({ title }: { title: string }) => (
   <Card>
@@ -63,7 +62,11 @@ const PlaceholderModule = ({ title }: { title: string }) => (
       <CardTitle>{title}</CardTitle>
     </CardHeader>
     <CardContent>
-      <p className="text-muted-foreground">This module is under construction. Check back soon for exciting new features!</p>
+      <p className="text-muted-foreground">
+        This module is under construction. Check out the{' '}
+        <span className="font-semibold text-primary">Courses</span> section for
+        interactive lessons on this topic!
+      </p>
     </CardContent>
   </Card>
 );
@@ -85,8 +88,8 @@ export default function Home() {
         return <LinearAlgebra />;
       case 'algebra':
         return <Algebra />;
-      case 'learn':
-        return <Learn />;
+      case 'courses':
+        return <Courses />;
       case 'test-mode':
         return <TestMode />;
       case 'geometry':
@@ -178,12 +181,12 @@ export default function Home() {
 
             <SidebarMenuItem>
               <SidebarMenuButton
-                onClick={() => setActiveModule('learn')}
-                isActive={activeModule === 'learn'}
-                tooltip="Learn"
+                onClick={() => setActiveModule('courses')}
+                isActive={activeModule === 'courses'}
+                tooltip="Courses"
               >
                 <BookOpen />
-                <span>Learn</span>
+                <span>Courses</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
@@ -242,7 +245,9 @@ export default function Home() {
         </SidebarContent>
         <SidebarFooter>
           <ThemeToggle />
-          <p className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden text-center w-full">HPkings</p>
+          <p className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden text-center w-full">
+            HPkings
+          </p>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
