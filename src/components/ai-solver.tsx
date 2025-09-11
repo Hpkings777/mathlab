@@ -41,23 +41,11 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
         ul: ({ children }) => <ul className="list-disc pl-6 my-4">{children}</ul>,
         ol: ({ children }) => <ol className="list-decimal pl-6 my-4">{children}</ol>,
         li: ({ children }) => <li className="mb-2">{children}</li>,
-        code: ({ children, ...props }) => {
-          // This component will handle inline math ($...$)
-          // remark-math will have already converted it to `inlineMath` node
-          // So, this `code` component will only render actual code blocks.
-          return (
-            <code className="bg-muted/50 px-1 py-0.5 rounded-sm font-mono" {...props}>
-              {children}
-            </code>
-          )
+        math: ({ children, ...props }) => {
+          return <BlockMath math={String(children).replace(/\\/g, '\\\\')} {...props} />;
         },
-        math: ({ children }) => {
-            const latex = String(children);
-            return <BlockMath math={latex} />;
-        },
-        inlineMath: ({ children }) => {
-            const latex = String(children);
-            return <InlineMath math={latex} />;
+        inlineMath: ({ children, ...props }) => {
+          return <InlineMath math={String(children).replace(/\\/g, '\\\\')} {...props} />;
         }
       }}
       className="prose prose-sm dark:prose-invert max-w-none"

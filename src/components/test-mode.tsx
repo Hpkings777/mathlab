@@ -25,13 +25,11 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
       remarkPlugins={[remarkMath]}
       components={{
         p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-        math: ({ children }) => {
-          const latex = String(children);
-          return <BlockMath math={latex} />;
+        math: ({ children, ...props }) => {
+          return <BlockMath math={String(children).replace(/\\/g, '\\\\')} {...props} />;
         },
-        inlineMath: ({ children }) => {
-          const latex = String(children);
-          return <InlineMath math={latex} />;
+        inlineMath: ({ children, ...props }) => {
+          return <InlineMath math={String(children).replace(/\\/g, '\\\\')} {...props} />;
         }
       }}
       className="prose prose-sm dark:prose-invert max-w-none"
