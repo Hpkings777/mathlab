@@ -131,8 +131,9 @@ export default function GraphPlotter() {
     if (initialEq && initialEq.isLoading && initialEq.raw === 'x^2') {
         processSingleEquation(initialEq.id, initialEq.raw);
     }
+  // This effect should only run once on mount to process the initial equation.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [processSingleEquation]);
 
 
   const removeEquation = (id: string) => {
@@ -357,6 +358,3 @@ export default function GraphPlotter() {
     </div>
   );
 }
-
-    
-    
