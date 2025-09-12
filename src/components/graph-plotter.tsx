@@ -32,7 +32,7 @@ export const AnalyzeGraphEquationOutputSchema = z.object({
   jsExpression: z.string().nullable().describe('The valid JavaScript expression to be evaluated for plotting. It should use the Math object for functions (e.g., "Math.sin(x)"). Null if not a valid explicit function of x.'),
   description: z.string().nullable().describe('A brief, one-sentence, user-friendly description of the function\'s behavior.'),
   correctedEquation: z.string().nullable().describe('The equation after fixing any typos. Null if no corrections were made.'),
-  error: z.string().optional().describe('An error message if the equation is invalid or not supported.'),
+  error: z.string().optional().describe('An error message if the equation is invalid, implicit, or not supported.'),
 });
 export type AnalyzeGraphEquationOutput = z.infer<typeof AnalyzeGraphEquationOutputSchema>;
 
@@ -74,14 +74,19 @@ export default function GraphPlotter() {
   const [yMax, setYMax] = useState(defaultYMax);
   const [isPending, startTransition] = useTransition();
 
-  const getNewColor = useCallback(() => chartColors[equations.length % chartColors.length], [equations.length]);
+  const getNewColor = useCallback((numEquations: number) => chartColors[numEquations % chartColors.length], []);
 
   const addEquation = useCallback((raw = '') => {
     const newId = `eq-${Date.now()}`;
-    const newColor = getNewColor();
-    const newEquation: Equation = { id: newId, raw, func: null, description: '', color: newColor, isLoading: false };
-    setEquations(current => [...current, newEquation]);
-    return newEquation;
+    let newEquation: Equation | null = null;
+    
+    setEquations(current => {
+      const newColor = getNewColor(current.length);
+      newEquation = { id: newId, raw, func: null, description: '', color: newColor, isLoading: false };
+      return [...current, newEquation];
+    });
+
+    return newId;
   }, [getNewColor]);
   
   const processSingleEquation = useCallback((id: string, eqRaw: string) => {
@@ -115,10 +120,11 @@ export default function GraphPlotter() {
 
   useEffect(() => {
     if (equations.length === 0) {
-      const newEq = addEquation('x^2');
-      processSingleEquation(newEq.id, 'x^2');
+      const newId = addEquation('x^2');
+      processSingleEquation(newId, 'x^2');
     }
-  }, [addEquation, equations.length, processSingleEquation]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [equations.length]);
 
   const removeEquation = (id: string) => {
     setEquations(equations.filter(eq => eq.id !== id));
@@ -159,7 +165,7 @@ export default function GraphPlotter() {
       return;
     };
     generatePlotData(validEquations);
-  }, [equations, generatePlotData]);
+  }, [equations, generatePlotData, xMin, xMax, yMin, yMax]);
 
 
   
@@ -174,10 +180,13 @@ export default function GraphPlotter() {
   const handleGenerateFromAI = () => {
     if(!aiDescription.trim()) return;
     startGenerating(async () => {
-      const newColor = getNewColor();
-      let newEqId = `eq-${Date.now()}`;
-      // Add a temporary equation to show loading state
-      setEquations(current => [...current, { id: newEqId, raw: '', func: null, description: '', color: newColor, isLoading: true }]);
+        let newEqId: string | null = null;
+        setEquations(current => {
+            const newColor = getNewColor(current.length);
+            const newEquation = { id: `eq-${Date.now()}`, raw: '', func: null, description: '', color: newColor, isLoading: true };
+            newEqId = newEquation.id;
+            return [...current, newEquation];
+        });
 
       try {
         const genResult = await generateGraphEquation({ description: aiDescription });
@@ -189,7 +198,7 @@ export default function GraphPlotter() {
 
         // Now process the generated equation
         setEquations(current => current.map(e => e.id === newEqId ? { ...e, raw: genResult.equation, isLoading: false } : e));
-        const success = await processSingleEquation(newEqId, genResult.equation);
+        const success = await processSingleEquation(newEqId!, genResult.equation);
         if (success) {
           setAiDescription('');
         } else {
@@ -339,3 +348,5 @@ export default function GraphPlotter() {
     </div>
   );
 }
+
+    
