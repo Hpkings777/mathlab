@@ -60,9 +60,22 @@ const defaultXMax = 10;
 const defaultYMin = -10;
 const defaultYMax = 10;
 
+const getNewColor = (numEquations: number) => chartColors[numEquations % chartColors.length];
+
+const createInitialEquation = (): Equation => ({
+  id: `eq-${Date.now()}`,
+  raw: 'x^2',
+  func: null,
+  description: null,
+  color: getNewColor(0),
+  isLoading: true, // Start in loading state to be processed
+  error: undefined,
+  correctedEquation: null
+});
+
 
 export default function GraphPlotter() {
-  const [equations, setEquations] = useState<Equation[]>([]);
+  const [equations, setEquations] = useState<Equation[]>([createInitialEquation()]);
   const [data, setData] = useState<DataPoint[]>([]);
   const [isGenerating, startGenerating] = useTransition();
   const [aiDescription, setAiDescription] = useState('');
@@ -74,20 +87,15 @@ export default function GraphPlotter() {
   const [yMax, setYMax] = useState(defaultYMax);
   const [isPending, startTransition] = useTransition();
 
-  const getNewColor = useCallback((numEquations: number) => chartColors[numEquations % chartColors.length], []);
-
   const addEquation = useCallback((raw = '') => {
     const newId = `eq-${Date.now()}`;
-    let newEquation: Equation | null = null;
-    
     setEquations(current => {
       const newColor = getNewColor(current.length);
-      newEquation = { id: newId, raw, func: null, description: '', color: newColor, isLoading: false };
+      const newEquation: Equation = { id: newId, raw, func: null, description: '', color: newColor, isLoading: false };
       return [...current, newEquation];
     });
-
     return newId;
-  }, [getNewColor]);
+  }, []);
   
   const processSingleEquation = useCallback((id: string, eqRaw: string) => {
     return new Promise<boolean>((resolve) => {
@@ -117,14 +125,15 @@ export default function GraphPlotter() {
         });
     });
   }, [toast]);
-
+  
   useEffect(() => {
-    if (equations.length === 0) {
-      const newId = addEquation('x^2');
-      processSingleEquation(newId, 'x^2');
+    const initialEq = equations[0];
+    if (initialEq && initialEq.isLoading && initialEq.raw === 'x^2') {
+        processSingleEquation(initialEq.id, initialEq.raw);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [equations.length]);
+  }, []);
+
 
   const removeEquation = (id: string) => {
     setEquations(equations.filter(eq => eq.id !== id));
@@ -349,4 +358,5 @@ export default function GraphPlotter() {
   );
 }
 
+    
     
