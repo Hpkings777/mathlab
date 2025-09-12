@@ -33,7 +33,7 @@ import {
 } from '@/components/ui/sidebar';
 
 import CalculatorComponent from '@/components/calculator';
-import GraphPlotter from '@/components/graph-plotter';
+import GraphPlotterWrapper from '@/components/graph-plotter-wrapper';
 import FormulaLibrary from '@/components/formula-library';
 import AiSolver from '@/components/ai-solver';
 import LinearAlgebra from '@/components/linear-algebra';
@@ -80,7 +80,7 @@ export default function Home() {
       case 'calculator':
         return <CalculatorComponent />;
       case 'graphing':
-        return <GraphPlotter />;
+        return <GraphPlotterWrapper />;
       case 'formulas':
         return <FormulaLibrary />;
       case 'ai-solver':

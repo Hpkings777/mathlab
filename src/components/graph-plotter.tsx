@@ -37,12 +37,12 @@ export const AnalyzeGraphEquationOutputSchema = z.object({
 export type AnalyzeGraphEquationOutput = z.infer<typeof AnalyzeGraphEquationOutputSchema>;
 
 
-type DataPoint = {
+export type DataPoint = {
   x: number;
   [key: string]: number | null; // y-values for each function
 };
 
-type Equation = {
+export type Equation = {
   id: string;
   raw: string;
   func: ((x: number) => number | null) | null;
@@ -62,20 +62,12 @@ const defaultYMax = 10;
 
 const getNewColor = (numEquations: number) => chartColors[numEquations % chartColors.length];
 
-const createInitialEquation = (): Equation => ({
-  id: `eq-${Date.now()}`,
-  raw: 'x^2',
-  func: null,
-  description: null,
-  color: getNewColor(0),
-  isLoading: true, // Start in loading state to be processed
-  error: undefined,
-  correctedEquation: null
-});
+interface GraphPlotterProps {
+    initialEquations: Equation[];
+}
 
-
-export default function GraphPlotter() {
-  const [equations, setEquations] = useState<Equation[]>([createInitialEquation()]);
+export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
+  const [equations, setEquations] = useState<Equation[]>(initialEquations);
   const [data, setData] = useState<DataPoint[]>([]);
   const [isGenerating, startGenerating] = useTransition();
   const [aiDescription, setAiDescription] = useState('');
@@ -88,13 +80,12 @@ export default function GraphPlotter() {
   const [isPending, startTransition] = useTransition();
 
   const addEquation = useCallback((raw = '') => {
-    const newId = `eq-${Date.now()}`;
     setEquations(current => {
+      const newId = `eq-${Date.now()}`;
       const newColor = getNewColor(current.length);
       const newEquation: Equation = { id: newId, raw, func: null, description: '', color: newColor, isLoading: false };
       return [...current, newEquation];
     });
-    return newId;
   }, []);
   
   const processSingleEquation = useCallback((id: string, eqRaw: string) => {
@@ -126,15 +117,6 @@ export default function GraphPlotter() {
     });
   }, [toast]);
   
-  useEffect(() => {
-    const initialEq = equations[0];
-    if (initialEq && initialEq.isLoading && initialEq.raw === 'x^2') {
-        processSingleEquation(initialEq.id, initialEq.raw);
-    }
-  // This effect should only run once on mount to process the initial equation.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [processSingleEquation]);
-
 
   const removeEquation = (id: string) => {
     setEquations(equations.filter(eq => eq.id !== id));
@@ -175,13 +157,13 @@ export default function GraphPlotter() {
       return;
     };
     generatePlotData(validEquations);
-  }, [equations, generatePlotData, xMin, xMax, yMin, yMax]);
+  }, [equations, generatePlotData]);
 
 
   
   const handleProcessAll = () => {
       equations.forEach(eq => {
-        if (eq.raw.trim()) {
+        if (eq.raw.trim() && !eq.func) {
           processSingleEquation(eq.id, eq.raw);
         }
       });
@@ -192,8 +174,9 @@ export default function GraphPlotter() {
     startGenerating(async () => {
         let newEqId: string | null = null;
         setEquations(current => {
+            const newId = `eq-${Date.now()}`;
             const newColor = getNewColor(current.length);
-            const newEquation = { id: `eq-${Date.now()}`, raw: '', func: null, description: '', color: newColor, isLoading: true };
+            const newEquation = { id: newId, raw: '', func: null, description: '', color: newColor, isLoading: true };
             newEqId = newEquation.id;
             return [...current, newEquation];
         });
@@ -206,13 +189,11 @@ export default function GraphPlotter() {
           return;
         }
 
-        // Now process the generated equation
         setEquations(current => current.map(e => e.id === newEqId ? { ...e, raw: genResult.equation, isLoading: false } : e));
         const success = await processSingleEquation(newEqId!, genResult.equation);
         if (success) {
           setAiDescription('');
         } else {
-          // The equation was generated but couldn't be plotted, keep it in the list for editing.
           toast({ title: 'Plotting Failed', description: 'AI generated an equation, but it could not be plotted. You can try editing it.', variant: 'destructive'});
         }
       } catch (error) {
