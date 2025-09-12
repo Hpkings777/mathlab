@@ -16,8 +16,10 @@ import {
   Legend,
 } from 'recharts';
 import { analyzeGraphEquation } from '@/ai/flows/analyze-graph-equation-flow';
+import { generateGraphEquation } from '@/ai/flows/generate-graph-equation-flow';
 import { Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 
 type DataPoint = {
   x: number;
@@ -40,20 +42,24 @@ export default function GraphPlotter() {
   const [equations, setEquations] = useState<Equation[]>([]);
   const [data, setData] = useState<DataPoint[]>([]);
   const [isPending, startTransition] = useTransition();
+  const [isGenerating, startGenerating] = useTransition();
+  const [aiDescription, setAiDescription] = useState('');
   const { toast } = useToast();
 
-  const addEquation = () => {
+  const getNewColor = () => chartColors[equations.length % chartColors.length];
+
+  const addEquation = (raw = '') => {
     const newId = `eq-${Date.now()}`;
-    const newColor = chartColors[equations.length % chartColors.length];
-    setEquations([
-      ...equations,
-      { id: newId, raw: '', func: null, description: '', color: newColor, isLoading: false },
-    ]);
+    const newColor = getNewColor();
+    const newEquation = { id: newId, raw, func: null, description: '', color: newColor, isLoading: false };
+    setEquations(current => [...current, newEquation]);
+    return newEquation;
   };
 
   useEffect(() => {
     if (equations.length === 0) {
-      addEquation();
+      const newEq = addEquation('x^2');
+      processSingleEquation(newEq.id, 'x^2');
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -66,41 +72,38 @@ export default function GraphPlotter() {
     setEquations(equations.map(eq => (eq.id === id ? { ...eq, raw: newRaw, error: undefined } : eq)));
   };
 
-  const processAndPlotEquations = () => {
-    startTransition(async () => {
-      let allFuncsAreValid = true;
-      const updatedEquations = await Promise.all(
-        equations.map(async (eq) => {
-          if (!eq.raw.trim()) {
-            return { ...eq, func: null, description: '', error: 'Equation is empty.' };
-          }
-          const tempEq = { ...eq, isLoading: true };
-          setEquations(current => current.map(e => e.id === eq.id ? tempEq : e));
-
-          try {
-            const analysis = await analyzeGraphEquation({ equation: eq.raw });
-            if (analysis.error || !analysis.jsExpression) {
-              allFuncsAreValid = false;
-              return { ...eq, func: null, description: '', error: analysis.error || "AI couldn't parse the equation.", isLoading: false };
-            }
-
-            const func = new Function('x', `try { return ${analysis.jsExpression}; } catch (e) { return null; }`) as (x: number) => number | null;
-            return { ...eq, func, description: analysis.description, error: undefined, isLoading: false };
-          } catch (error) {
-            allFuncsAreValid = false;
-            toast({ title: 'Error Analyzing Equation', description: 'An unexpected error occurred.', variant: 'destructive' });
-            return { ...eq, func: null, description: '', error: 'Failed to analyze.', isLoading: false };
-          }
-        })
-      );
-      setEquations(updatedEquations);
-
-      const validEquations = updatedEquations.filter(eq => eq.func !== null) as (Equation & {func: NonNullable<Equation['func']>})[];
-      if (validEquations.length > 0) {
-        generatePlotData(validEquations);
-      }
-    });
+  const processSingleEquation = async (id: string, eqRaw: string) => {
+    setEquations(current => current.map(e => e.id === id ? { ...e, isLoading: true } : e));
+    try {
+        const analysis = await analyzeGraphEquation({ equation: eqRaw });
+        if (analysis.error || !analysis.jsExpression) {
+            setEquations(current => current.map(e => e.id === id ? { ...e, func: null, description: '', error: analysis.error || "AI couldn't parse the equation.", isLoading: false } : e));
+            return false;
+        }
+        const func = new Function('x', `try { return ${analysis.jsExpression}; } catch (e) { return null; }`) as (x: number) => number | null;
+        setEquations(current => current.map(e => e.id === id ? { ...e, raw: eqRaw, func, description: analysis.description, error: undefined, isLoading: false } : e));
+        return true;
+    } catch (error) {
+        toast({ title: 'Error Analyzing Equation', description: 'An unexpected error occurred.', variant: 'destructive' });
+        setEquations(current => current.map(e => e.id === id ? { ...e, func: null, description: '', error: 'Failed to analyze.', isLoading: false } : e));
+        return false;
+    }
   };
+
+  const plotEquations = () => {
+    const validEquations = equations.filter(eq => eq.func !== null) as (Equation & {func: NonNullable<Equation['func']>})[];
+    if (validEquations.length === 0) {
+      setData([]);
+      return;
+    };
+    generatePlotData(validEquations);
+  };
+  
+  useEffect(() => {
+    plotEquations();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [equations.map(e => e.func).join(',')]);
+
 
   const generatePlotData = (validEquations: (Equation & {func: NonNullable<Equation['func']>})[]) => {
     const newData: DataPoint[] = [];
@@ -120,16 +123,72 @@ export default function GraphPlotter() {
           dataPoint[eq.id] = null;
         }
       });
-
       newData.push(dataPoint);
     }
     setData(newData);
   };
   
+  const handleProcessAll = () => {
+    startTransition(() => {
+      equations.forEach(eq => {
+        if (eq.raw.trim()) {
+          processSingleEquation(eq.id, eq.raw);
+        }
+      });
+    });
+  };
+
+  const handleGenerateFromAI = () => {
+    if(!aiDescription.trim()) return;
+    startGenerating(async () => {
+      const newEq = addEquation('');
+      setEquations(current => current.map(e => e.id === newEq.id ? { ...e, isLoading: true } : e));
+
+      try {
+        const genResult = await generateGraphEquation({ description: aiDescription });
+        if (genResult.error || !genResult.equation) {
+          toast({ title: 'AI Generation Failed', description: genResult.error || 'Could not generate an equation from the description.', variant: 'destructive'});
+          removeEquation(newEq.id);
+          return;
+        }
+
+        const success = await processSingleEquation(newEq.id, genResult.equation);
+        if (success) {
+          setAiDescription('');
+        } else {
+          toast({ title: 'Plotting Failed', description: 'AI generated an equation, but it could not be plotted.', variant: 'destructive'});
+        }
+      } catch (error) {
+        toast({ title: 'Error', description: 'An unexpected error occurred during AI generation.', variant: 'destructive'});
+        removeEquation(newEq.id);
+      }
+    });
+  };
+
   return (
     <div className="grid gap-6">
       <Card>
         <CardContent className="p-6 grid gap-4">
+            <div className="space-y-2">
+                <p className="text-sm font-medium text-primary">Generate with AI</p>
+                <div className="flex items-center gap-2">
+                    <Input
+                        type="text"
+                        placeholder="e.g., a u-shaped curve, a wave that goes up and down"
+                        value={aiDescription}
+                        onChange={(e) => setAiDescription(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleGenerateFromAI()}
+                        disabled={isGenerating}
+                    />
+                    <Button onClick={handleGenerateFromAI} disabled={isGenerating}>
+                        {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                        <span className="ml-2 hidden sm:inline">Generate</span>
+                    </Button>
+                </div>
+            </div>
+
+            <Separator />
+
             {equations.map((eq) => (
                 <div key={eq.id} className="grid gap-2">
                     <div className="flex items-center gap-2">
@@ -140,11 +199,13 @@ export default function GraphPlotter() {
                             placeholder="e.g., x^2 or sin(x)"
                             value={eq.raw}
                             onChange={(e) => updateEquation(eq.id, e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && processAndPlotEquations()}
+                            onKeyDown={(e) => e.key === 'Enter' && handleProcessAll()}
                             className="text-base flex-grow"
                             disabled={isPending}
                         />
-                         {eq.isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
+                        <Button variant="ghost" size="icon" onClick={() => processSingleEquation(eq.id, eq.raw)} disabled={isPending || eq.isLoading}>
+                            {eq.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5"/>}
+                        </Button>
                         <Button variant="ghost" size="icon" onClick={() => removeEquation(eq.id)} disabled={isPending}>
                             <Trash2 className="h-4 w-4" />
                         </Button>
@@ -159,15 +220,15 @@ export default function GraphPlotter() {
                 </div>
             ))}
              <div className="flex items-center gap-4">
-                <Button variant="outline" onClick={addEquation} disabled={isPending}>
+                <Button variant="outline" onClick={() => addEquation()} disabled={isPending}>
                     <Plus className="mr-2 h-4 w-4" /> Add Equation
                 </Button>
             </div>
         </CardContent>
       </Card>
       
-      <Button onClick={processAndPlotEquations} size="lg" className="w-full font-bold" disabled={isPending}>
-          {isPending ? 'Plotting...' : 'Plot Graph'}
+      <Button onClick={handleProcessAll} size="lg" className="w-full font-bold" disabled={isPending}>
+          {isPending ? 'Plotting...' : 'Plot All Graphs'}
           {isPending && <Loader2 className="ml-2 h-5 w-5 animate-spin" />}
       </Button>
 
@@ -204,9 +265,6 @@ export default function GraphPlotter() {
                 connectNulls
               />
             ))}
-             <CartesianGrid stroke="hsl(var(--border))" opacity={0.3} />
-             <line x1="50%" y1="0" x2="50%" y2="100%" stroke="hsl(var(--border))" />
-             <line x1="0" y1="50%" x2="100%" y2="50%" stroke="hsl(var(--border))" />
           </LineChart>
         </ResponsiveContainer>
       </div>
