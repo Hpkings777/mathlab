@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect, useTransition, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -74,33 +74,17 @@ export default function GraphPlotter() {
   const [yMax, setYMax] = useState(defaultYMax);
   const [isPending, startTransition] = useTransition();
 
-  const getNewColor = () => chartColors[equations.length % chartColors.length];
+  const getNewColor = useCallback(() => chartColors[equations.length % chartColors.length], [equations.length]);
 
-  const addEquation = (raw = '') => {
+  const addEquation = useCallback((raw = '') => {
     const newId = `eq-${Date.now()}`;
     const newColor = getNewColor();
     const newEquation: Equation = { id: newId, raw, func: null, description: '', color: newColor, isLoading: false };
     setEquations(current => [...current, newEquation]);
     return newEquation;
-  };
-
-  useEffect(() => {
-    if (equations.length === 0) {
-      const newEq = addEquation('x^2');
-      processSingleEquation(newEq.id, 'x^2');
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const removeEquation = (id: string) => {
-    setEquations(equations.filter(eq => eq.id !== id));
-  };
-
-  const updateEquationRaw = (id: string, newRaw: string) => {
-    setEquations(equations.map(eq => (eq.id === id ? { ...eq, raw: newRaw, error: undefined, correctedEquation: null } : eq)));
-  };
+  }, [getNewColor]);
   
-  const processSingleEquation = (id: string, eqRaw: string) => {
+  const processSingleEquation = useCallback((id: string, eqRaw: string) => {
     return new Promise<boolean>((resolve) => {
         startTransition(async () => {
             if (!eqRaw.trim()) {
@@ -127,20 +111,24 @@ export default function GraphPlotter() {
             }
         });
     });
+  }, [toast]);
+
+  useEffect(() => {
+    if (equations.length === 0) {
+      const newEq = addEquation('x^2');
+      processSingleEquation(newEq.id, 'x^2');
+    }
+  }, [addEquation, equations.length, processSingleEquation]);
+
+  const removeEquation = (id: string) => {
+    setEquations(equations.filter(eq => eq.id !== id));
+  };
+
+  const updateEquationRaw = (id: string, newRaw: string) => {
+    setEquations(equations.map(eq => (eq.id === id ? { ...eq, raw: newRaw, error: undefined, correctedEquation: null } : eq)));
   };
   
-  useEffect(() => {
-    const validEquations = equations.filter(eq => eq.func !== null) as (Equation & {func: NonNullable<Equation['func']>})[];
-    if (validEquations.length === 0) {
-      setData([]);
-      return;
-    };
-    generatePlotData(validEquations);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [equations, xMin, xMax]);
-
-
-  const generatePlotData = (validEquations: (Equation & {func: NonNullable<Equation['func']>})[]) => {
+  const generatePlotData = useCallback((validEquations: (Equation & {func: NonNullable<Equation['func']>})[]) => {
     const newData: DataPoint[] = [];
     const step = (xMax - xMin) / 400; // Generate 400 points
     for (let i = xMin; i <= xMax; i += step) {
@@ -162,7 +150,18 @@ export default function GraphPlotter() {
       newData.push(dataPoint);
     }
     setData(newData);
-  };
+  }, [xMin, xMax]);
+  
+  useEffect(() => {
+    const validEquations = equations.filter(eq => eq.func !== null) as (Equation & {func: NonNullable<Equation['func']>})[];
+    if (validEquations.length === 0) {
+      setData([]);
+      return;
+    };
+    generatePlotData(validEquations);
+  }, [equations, generatePlotData]);
+
+
   
   const handleProcessAll = () => {
       equations.forEach(eq => {
@@ -175,9 +174,10 @@ export default function GraphPlotter() {
   const handleGenerateFromAI = () => {
     if(!aiDescription.trim()) return;
     startGenerating(async () => {
+      const newColor = getNewColor();
       let newEqId = `eq-${Date.now()}`;
       // Add a temporary equation to show loading state
-      setEquations(current => [...current, { id: newEqId, raw: '', func: null, description: '', color: getNewColor(), isLoading: true }]);
+      setEquations(current => [...current, { id: newEqId, raw: '', func: null, description: '', color: newColor, isLoading: true }]);
 
       try {
         const genResult = await generateGraphEquation({ description: aiDescription });
@@ -188,6 +188,7 @@ export default function GraphPlotter() {
         }
 
         // Now process the generated equation
+        setEquations(current => current.map(e => e.id === newEqId ? { ...e, raw: genResult.equation, isLoading: false } : e));
         const success = await processSingleEquation(newEqId, genResult.equation);
         if (success) {
           setAiDescription('');
@@ -338,3 +339,5 @@ export default function GraphPlotter() {
     </div>
   );
 }
+
+    
