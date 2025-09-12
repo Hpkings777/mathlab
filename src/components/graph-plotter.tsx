@@ -20,6 +20,20 @@ import { generateGraphEquation } from '@/ai/flows/generate-graph-equation-flow';
 import { Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { z } from 'zod';
+
+const AnalyzeGraphEquationInputSchema = z.object({
+  equation: z.string().describe('The user-provided mathematical equation string (e.g., "sin(x)", "x^2 + 5").'),
+});
+export type AnalyzeGraphEquationInput = z.infer<typeof AnalyzeGraphEquationInputSchema>;
+
+const AnalyzeGraphEquationOutputSchema = z.object({
+  jsExpression: z.string().nullable().describe('The valid JavaScript expression to be evaluated for plotting. It should use the Math object for functions (e.g., "Math.sin(x)"). Null if not a valid explicit function of x.'),
+  description: z.string().describe('A brief, one-sentence, user-friendly description of the function\'s behavior.'),
+  error: z.string().optional().describe('An error message if the equation is invalid or not supported.'),
+});
+export type AnalyzeGraphEquationOutput = z.infer<typeof AnalyzeGraphEquationOutputSchema>;
+
 
 type DataPoint = {
   x: number;
@@ -36,7 +50,7 @@ type Equation = {
   isLoading: boolean;
 };
 
-const chartColors = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', '#ffc658', '#ff7300', '#00C49F', '#FFBB28', '#FF8042'];
+const chartColors = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
 export default function GraphPlotter() {
   const [equations, setEquations] = useState<Equation[]>([]);
@@ -77,7 +91,7 @@ export default function GraphPlotter() {
     try {
         const analysis = await analyzeGraphEquation({ equation: eqRaw });
         if (analysis.error || !analysis.jsExpression) {
-            setEquations(current => current.map(e => e.id === id ? { ...e, func: null, description: '', error: analysis.error || "AI couldn't parse the equation.", isLoading: false } : e));
+            setEquations(current => current.map(e => e.id === id ? { ...e, func: null, description: analysis.description, error: analysis.error || "AI couldn't parse the equation.", isLoading: false } : e));
             return false;
         }
         const func = new Function('x', `try { return ${analysis.jsExpression}; } catch (e) { return null; }`) as (x: number) => number | null;
@@ -98,7 +112,7 @@ export default function GraphPlotter() {
     };
     generatePlotData(validEquations);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(equations.map(e => e.func ? e.raw : null))]);
+  }, [equations]);
 
 
   const generatePlotData = (validEquations: (Equation & {func: NonNullable<Equation['func']>})[]) => {
@@ -127,7 +141,7 @@ export default function GraphPlotter() {
   const handleProcessAll = () => {
     startTransition(() => {
       equations.forEach(eq => {
-        if (eq.raw.trim() && !eq.func) {
+        if (eq.raw.trim()) {
           processSingleEquation(eq.id, eq.raw);
         }
       });
@@ -138,26 +152,28 @@ export default function GraphPlotter() {
     if(!aiDescription.trim()) return;
     startGenerating(async () => {
       let newEqId = `eq-${Date.now()}`;
+      // Add a temporary equation to show loading state
       setEquations(current => [...current, { id: newEqId, raw: '', func: null, description: '', color: getNewColor(), isLoading: true }]);
 
       try {
         const genResult = await generateGraphEquation({ description: aiDescription });
         if (genResult.error || !genResult.equation) {
           toast({ title: 'AI Generation Failed', description: genResult.error || 'Could not generate an equation from the description.', variant: 'destructive'});
-          removeEquation(newEqId);
+          setEquations(current => current.filter(eq => eq.id !== newEqId));
           return;
         }
 
+        // Now process the generated equation
         const success = await processSingleEquation(newEqId, genResult.equation);
         if (success) {
           setAiDescription('');
         } else {
           toast({ title: 'Plotting Failed', description: 'AI generated an equation, but it could not be plotted.', variant: 'destructive'});
-           removeEquation(newEqId);
+           setEquations(current => current.filter(eq => eq.id !== newEqId));
         }
       } catch (error) {
         toast({ title: 'Error', description: 'An unexpected error occurred during AI generation.', variant: 'destructive'});
-        removeEquation(newEqId);
+        setEquations(current => current.filter(eq => eq.id !== newEqId));
       }
     });
   };
@@ -178,8 +194,8 @@ export default function GraphPlotter() {
                           onKeyDown={(e) => e.key === 'Enter' && handleGenerateFromAI()}
                           disabled={isGenerating}
                       />
-                      <Button onClick={handleGenerateFromAI} disabled={isGenerating} size="icon">
-                          {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                      <Button onClick={handleGenerateFromAI} disabled={isGenerating || !aiDescription.trim()} size="icon" variant="ghost">
+                          {isGenerating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5 text-primary" />}
                       </Button>
                   </div>
               </div>
@@ -201,7 +217,7 @@ export default function GraphPlotter() {
                               disabled={isPending || eq.isLoading}
                           />
                           <Button variant="ghost" size="icon" onClick={() => processSingleEquation(eq.id, eq.raw)} disabled={isPending || eq.isLoading}>
-                              {eq.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5 text-primary"/>}
+                              {eq.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5 text-primary/80"/>}
                           </Button>
                           <Button variant="ghost" size="icon" onClick={() => removeEquation(eq.id)} disabled={isPending}>
                               <Trash2 className="h-4 w-4 text-destructive/80" />
@@ -240,7 +256,7 @@ export default function GraphPlotter() {
             <YAxis stroke="hsl(var(--foreground))" domain={['auto', 'auto']} allowDataOverflow={true} />
             <Tooltip
               contentStyle={{
-                backgroundColor: 'hsl(var(--background))',
+                backgroundColor: 'hsl(var(--card))',
                 borderColor: 'hsl(var(--border))',
                 color: 'hsl(var(--foreground))'
               }}
