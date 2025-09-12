@@ -36,7 +36,7 @@ type Equation = {
   isLoading: boolean;
 };
 
-const chartColors = ['#8884d8', '#82ca9d', '#ffc658', '#ff7300', '#00C49F', '#FFBB28', '#FF8042'];
+const chartColors = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', '#ffc658', '#ff7300', '#00C49F', '#FFBB28', '#FF8042'];
 
 export default function GraphPlotter() {
   const [equations, setEquations] = useState<Equation[]>([]);
@@ -68,7 +68,7 @@ export default function GraphPlotter() {
     setEquations(equations.filter(eq => eq.id !== id));
   };
 
-  const updateEquation = (id: string, newRaw: string) => {
+  const updateEquationRaw = (id: string, newRaw: string) => {
     setEquations(equations.map(eq => (eq.id === id ? { ...eq, raw: newRaw, error: undefined } : eq)));
   };
 
@@ -89,20 +89,16 @@ export default function GraphPlotter() {
         return false;
     }
   };
-
-  const plotEquations = () => {
+  
+  useEffect(() => {
     const validEquations = equations.filter(eq => eq.func !== null) as (Equation & {func: NonNullable<Equation['func']>})[];
     if (validEquations.length === 0) {
       setData([]);
       return;
     };
     generatePlotData(validEquations);
-  };
-  
-  useEffect(() => {
-    plotEquations();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [equations.map(e => e.func).join(',')]);
+  }, [JSON.stringify(equations.map(e => e.func ? e.raw : null))]);
 
 
   const generatePlotData = (validEquations: (Equation & {func: NonNullable<Equation['func']>})[]) => {
@@ -131,7 +127,7 @@ export default function GraphPlotter() {
   const handleProcessAll = () => {
     startTransition(() => {
       equations.forEach(eq => {
-        if (eq.raw.trim()) {
+        if (eq.raw.trim() && !eq.func) {
           processSingleEquation(eq.id, eq.raw);
         }
       });
@@ -141,98 +137,99 @@ export default function GraphPlotter() {
   const handleGenerateFromAI = () => {
     if(!aiDescription.trim()) return;
     startGenerating(async () => {
-      const newEq = addEquation('');
-      setEquations(current => current.map(e => e.id === newEq.id ? { ...e, isLoading: true } : e));
+      let newEqId = `eq-${Date.now()}`;
+      setEquations(current => [...current, { id: newEqId, raw: '', func: null, description: '', color: getNewColor(), isLoading: true }]);
 
       try {
         const genResult = await generateGraphEquation({ description: aiDescription });
         if (genResult.error || !genResult.equation) {
           toast({ title: 'AI Generation Failed', description: genResult.error || 'Could not generate an equation from the description.', variant: 'destructive'});
-          removeEquation(newEq.id);
+          removeEquation(newEqId);
           return;
         }
 
-        const success = await processSingleEquation(newEq.id, genResult.equation);
+        const success = await processSingleEquation(newEqId, genResult.equation);
         if (success) {
           setAiDescription('');
         } else {
           toast({ title: 'Plotting Failed', description: 'AI generated an equation, but it could not be plotted.', variant: 'destructive'});
+           removeEquation(newEqId);
         }
       } catch (error) {
         toast({ title: 'Error', description: 'An unexpected error occurred during AI generation.', variant: 'destructive'});
-        removeEquation(newEq.id);
+        removeEquation(newEqId);
       }
     });
   };
 
   return (
-    <div className="grid gap-6">
-      <Card>
-        <CardContent className="p-6 grid gap-4">
-            <div className="space-y-2">
-                <p className="text-sm font-medium text-primary">Generate with AI</p>
-                <div className="flex items-center gap-2">
-                    <Input
-                        type="text"
-                        placeholder="e.g., a u-shaped curve, a wave that goes up and down"
-                        value={aiDescription}
-                        onChange={(e) => setAiDescription(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleGenerateFromAI()}
-                        disabled={isGenerating}
-                    />
-                    <Button onClick={handleGenerateFromAI} disabled={isGenerating}>
-                        {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                        <span className="ml-2 hidden sm:inline">Generate</span>
-                    </Button>
-                </div>
-            </div>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-1 flex flex-col gap-4">
+        <Card>
+          <CardContent className="p-4 grid gap-4">
+              <div className="space-y-2">
+                  <p className="text-sm font-medium text-primary">Generate with AI</p>
+                  <div className="flex items-center gap-2">
+                      <Input
+                          type="text"
+                          placeholder="e.g., a u-shaped curve"
+                          value={aiDescription}
+                          onChange={(e) => setAiDescription(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && handleGenerateFromAI()}
+                          disabled={isGenerating}
+                      />
+                      <Button onClick={handleGenerateFromAI} disabled={isGenerating} size="icon">
+                          {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                      </Button>
+                  </div>
+              </div>
 
-            <Separator />
+              <Separator />
 
-            {equations.map((eq) => (
-                <div key={eq.id} className="grid gap-2">
-                    <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full" style={{ backgroundColor: eq.color }} />
-                        <span className="font-mono font-bold text-lg">y =</span>
-                        <Input
-                            type="text"
-                            placeholder="e.g., x^2 or sin(x)"
-                            value={eq.raw}
-                            onChange={(e) => updateEquation(eq.id, e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleProcessAll()}
-                            className="text-base flex-grow"
-                            disabled={isPending}
-                        />
-                        <Button variant="ghost" size="icon" onClick={() => processSingleEquation(eq.id, eq.raw)} disabled={isPending || eq.isLoading}>
-                            {eq.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5"/>}
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => removeEquation(eq.id)} disabled={isPending}>
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                    </div>
-                     {eq.error && <p className="text-sm text-destructive ml-16">{eq.error}</p>}
-                     {eq.description && !eq.error && (
-                        <p className="text-sm text-muted-foreground ml-16 flex items-center gap-2">
-                            <Sparkles className="h-4 w-4 text-primary/80"/> 
-                            {eq.description}
-                        </p>
-                    )}
-                </div>
-            ))}
-             <div className="flex items-center gap-4">
-                <Button variant="outline" onClick={() => addEquation()} disabled={isPending}>
-                    <Plus className="mr-2 h-4 w-4" /> Add Equation
-                </Button>
-            </div>
-        </CardContent>
-      </Card>
+              {equations.map((eq) => (
+                  <div key={eq.id} className="grid gap-2">
+                      <div className="flex items-center gap-2">
+                          <div className="w-2 h-6 rounded-full" style={{ backgroundColor: eq.color }} />
+                          <span className="font-mono font-bold text-lg">y =</span>
+                          <Input
+                              type="text"
+                              placeholder="e.g., x^2"
+                              value={eq.raw}
+                              onChange={(e) => updateEquationRaw(eq.id, e.target.value)}
+                              onKeyDown={(e) => e.key === 'Enter' && processSingleEquation(eq.id, eq.raw)}
+                              className="text-base flex-grow font-mono"
+                              disabled={isPending || eq.isLoading}
+                          />
+                          <Button variant="ghost" size="icon" onClick={() => processSingleEquation(eq.id, eq.raw)} disabled={isPending || eq.isLoading}>
+                              {eq.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5 text-primary"/>}
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => removeEquation(eq.id)} disabled={isPending}>
+                              <Trash2 className="h-4 w-4 text-destructive/80" />
+                          </Button>
+                      </div>
+                      {eq.error && <p className="text-sm text-destructive ml-8">{eq.error}</p>}
+                      {eq.description && !eq.error && (
+                          <p className="text-sm text-muted-foreground ml-8 flex items-center gap-2">
+                              <Sparkles className="h-4 w-4 text-primary/80"/> 
+                              {eq.description}
+                          </p>
+                      )}
+                  </div>
+              ))}
+              <div className="flex items-center gap-4">
+                  <Button variant="outline" onClick={() => addEquation()} disabled={isPending}>
+                      <Plus className="mr-2 h-4 w-4" /> Add Equation
+                  </Button>
+              </div>
+          </CardContent>
+        </Card>
+      </div>
       
-      <Button onClick={handleProcessAll} size="lg" className="w-full font-bold" disabled={isPending}>
-          {isPending ? 'Plotting...' : 'Plot All Graphs'}
-          {isPending && <Loader2 className="ml-2 h-5 w-5 animate-spin" />}
-      </Button>
-
-      <div className="h-[450px] w-full pr-4">
+      <div className="lg:col-span-2 h-[500px] w-full pr-4">
+         <Button onClick={handleProcessAll} size="lg" className="w-full font-bold mb-4" disabled={isPending}>
+            {isPending ? 'Plotting...' : 'Plot All Graphs'}
+            {isPending && <Loader2 className="ml-2 h-5 w-5 animate-spin" />}
+          </Button>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={data}
