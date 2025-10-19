@@ -15,6 +15,7 @@ const TrigonometryTools = () => {
     const radians = angle * (Math.PI / 180);
     const sinValue = Math.sin(radians);
     const cosValue = Math.cos(radians);
+    const tanValue = Math.tan(radians);
 
     // Handle the case where tan is infinite (at 90, 270 degrees, etc.)
     const displayTan = Math.abs(cosValue) < 1e-10 ? 'Undefined' : tanValue.toFixed(4);
