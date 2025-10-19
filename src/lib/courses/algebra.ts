@@ -12,7 +12,7 @@ export const algebraCourse: Course = {
       icon: Superscript,
       description: "Ever wonder what's up with all those 'x's and 'y's? Let's dive into the world of polynomials and become pros.",
       content: [
-        "A polynomial is basically a fancy math expression with variables (like x), coefficients (numbers in front of variables), and exponents (the little numbers up top). The key rule? The exponents *must* be non-negative whole numbers. No weird fractions or negative powers allowed!",
+        "A polynomial is basically a fancy math expression with variables (like x), coefficients (numbers in front of variables), and exponents (the little numbers up top). The key rule? The exponents *must* be non-negative whole numbers. No weird fractions or negative powers allowed! For a deeper dive, check out this [video for algebra](https://www.khanacademy.org/math/algebra-home/alg-intro-to-algebra).",
         'The **degree** of a polynomial is just the highest exponent you can find. It tells you a lot about the polynomial\'s shape and how many times it *could* cross the x-axis.',
         {
           type: 'example',

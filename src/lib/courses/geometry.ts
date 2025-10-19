@@ -13,7 +13,7 @@ export const geometryCourse: Course = {
       description:
         'What does it mean for two triangles to be "similar"? Let\'s dive into the Basic Proportionality Theorem and more.',
       content: [
-        'Two triangles are **similar** if they have the same shape, but not necessarily the same size. This means their corresponding angles are equal, and their corresponding sides are all in the same ratio.',
+        'Two triangles are **similar** if they have the same shape, but not necessarily the same size. This means their corresponding angles are equal, and their corresponding sides are all in the same ratio. For a more detailed explanation, see this [video for geometry](https://www.youtube.com/watch?v=MO-AExWdl4Q).',
         {
           type: 'mnemonic',
           title: 'How to Prove Similarity',

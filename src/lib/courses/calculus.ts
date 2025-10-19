@@ -13,7 +13,7 @@ export const calculusCourse: Course = {
       description:
         "What happens when you get suuuuper close to a value but don't quite touch it? That's a limit! It's the foundation of all of calculus.",
       content: [
-        "In everyday life, we think of a 'limit' as a boundary you can't cross, like a speed limit. In calculus, a limit is the value that a function 'approaches' as the input 'approaches' some value. It's all about getting infinitely close.",
+        "In everyday life, we think of a 'limit' as a boundary you can't cross, like a speed limit. In calculus, a limit is the value that a function 'approaches' as the input 'approaches' some value. It's all about getting infinitely close. To get started, check out this [video for calculus](https://www.youtube.com/watch?v=MO-AExWdl4Q).",
         {
           type: 'tip',
           title: 'Why should I care?',
