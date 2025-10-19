@@ -51,6 +51,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import WordProblemSolver from '@/components/word-problem-solver';
 import ErrorFinder from '@/components/error-finder';
 import CalculusPhysics from '@/components/calculus-physics';
+import PdeSolver from '@/components/pde-solver';
+import { SVGProps } from 'react';
 
 type Module =
   | 'calculator'
@@ -66,7 +68,8 @@ type Module =
   | 'word-problem-solver'
   | 'test-mode'
   | 'error-finder'
-  | 'calculus-physics';
+  | 'calculus-physics'
+  | 'pde-solver';
 
 const PlaceholderModule = ({ title }: { title: string }) => (
   <Card>
@@ -80,6 +83,26 @@ const PlaceholderModule = ({ title }: { title: string }) => (
     </CardContent>
   </Card>
 );
+
+const PartialIcon = (props: SVGProps<SVGSVGElement>) => (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+        <path d="M18 4a4 4 0 0 1 0 8c0 2-2 4-2 4" />
+        <path d="M12 4a4 4 0 0 0 0 8c0 2 2 4 2 4" />
+        <path d="M6 4h12" />
+        <path d="M6 12h12" />
+        <path d="M10 20l4-16" />
+    </svg>
+);
+
 
 export default function Home() {
   const [activeModule, setActiveModule] = useState<Module>('algebra');
@@ -114,6 +137,8 @@ export default function Home() {
         return <Probability />;
       case 'calculus-physics':
         return <CalculusPhysics />;
+      case 'pde-solver':
+        return <PdeSolver />;
       default:
         return <Algebra />;
     }
@@ -263,6 +288,16 @@ export default function Home() {
               >
                 <Atom />
                 <span>Calculus Physics</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => setActiveModule('pde-solver')}
+                isActive={activeModule === 'pde-solver'}
+                tooltip="Solving the equations that describe the universe's most complex systems."
+              >
+                <PartialIcon />
+                <span>Partial Differentiation</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>

@@ -3,6 +3,7 @@
 import { aiStepByStepSolver } from "@/ai/flows/ai-step-by-step-solver";
 import { solveWordProblem } from "@/ai/flows/solve-word-problem-flow";
 import { solveCalculusPhysicsProblem } from "@/ai/flows/calculus-physics-flow";
+import { solvePde } from "@/ai/flows/solve-pde-flow";
 
 
 type FormState = {
@@ -81,6 +82,34 @@ export async function solveCalculusPhysicsProblemAction(
 
   try {
     const result = await solveCalculusPhysicsProblem({ problem });
+    return {
+      solution: result.solution,
+      error: null,
+    };
+  } catch (error) {
+    console.error(error);
+    return {
+      solution: "",
+      error: "An error occurred while solving the problem. Please try again.",
+    };
+  }
+}
+
+export async function solvePdeAction(
+  prevState: FormState,
+  formData: FormData
+): Promise<FormState> {
+  const problem = formData.get("problem");
+
+  if (!problem || typeof problem !== "string" || problem.trim().length < 10) {
+    return {
+      solution: "",
+      error: "Please enter a valid partial differential equation problem.",
+    };
+  }
+
+  try {
+    const result = await solvePde({ problem });
     return {
       solution: result.solution,
       error: null,
