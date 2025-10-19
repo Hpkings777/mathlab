@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Dice6 } from 'lucide-react';
 
 function toFraction(decimal: number): string {
     if (decimal === 0) return '0';
@@ -32,7 +33,7 @@ function toFraction(decimal: number): string {
 
 const ProbabilityCalculator = () => {
     const [favorable, setFavorable] = useState(1);
-    const [total, setTotal] = useState(2);
+    const [total, setTotal] = useState(6);
 
     const { probability, error } = useMemo(() => {
         const fav = Number(favorable);
@@ -53,8 +54,13 @@ const ProbabilityCalculator = () => {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Basic Probability Calculator</CardTitle>
-                <CardDescription>Calculate the probability of a single event.</CardDescription>
+                <div className="flex items-center gap-4">
+                    <Dice6 className="w-10 h-10 text-primary" />
+                    <div>
+                        <CardTitle>Basic Probability Calculator</CardTitle>
+                        <CardDescription>Calculate the probability of a single event.</CardDescription>
+                    </div>
+                </div>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-4">
