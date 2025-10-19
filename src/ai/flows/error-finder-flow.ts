@@ -44,7 +44,7 @@ Your task is to carefully analyze the steps shown in the image.
 4.  **Provide Explanation:**
     *   If there is an error, provide a clear, step-by-step explanation of what the mistake was, why it was a mistake, and show the correct step.
     *   If the solution is correct, provide a brief confirmation message like "Looks great! The solution is correct."
-5.  **Formatting:** Format your entire explanation response using Markdown. Use LaTeX for all mathematical expressions ($...$ for inline, $$...$$ for block).
+5.  **Formatting:** Format your entire explanation response using Markdown. Use LaTeX with double backslashes (\\\\) for all mathematical expressions ($...$ for inline, $$...$$ for block).
 
 Image of solution: {{media url=imageDataUri}}`,
 });

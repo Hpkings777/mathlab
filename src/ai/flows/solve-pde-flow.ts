@@ -38,7 +38,7 @@ const prompt = ai.definePrompt({
 
   Format your entire response using Markdown.
   - Use headings, lists, and bold text to structure your answer.
-  - For all mathematical expressions, use standard LaTeX syntax. Use the partial derivative symbol '∂'.
+  - For all mathematical expressions, use standard LaTeX syntax with double backslashes (\\\\) for commands. Use the partial derivative symbol '∂' as \\\\partial.
   - For block-level equations, wrap the LaTeX in double dollar signs ($$).
   - For inline math, wrap the LaTeX in single dollar signs ($).
 

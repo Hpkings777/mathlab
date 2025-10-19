@@ -44,7 +44,7 @@ const prompt = ai.definePrompt({
   2. Provide four distinct options.
   3. Indicate the correct answer's index.
   4. Write a detailed, step-by-step explanation for the solution, as taught in CBSE textbooks.
-  5. Format all mathematical expressions using standard LaTeX syntax. Use $$...$$ for block-level equations and $...$ for inline math.
+  5. Format all mathematical expressions using standard LaTeX syntax with double backslashes (\\\\) for commands. Use $$...$$ for block-level equations and $...$ for inline math.
   `,
 });
 
