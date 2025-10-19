@@ -42,14 +42,8 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
         ul: ({ node, ...props }) => <ul className="list-disc pl-6 my-4" {...props} />,
         ol: ({ node, ...props }) => <ol className="list-decimal pl-6 my-4" {...props} />,
         li: ({ node, ...props }) => <li className="mb-2" {...props} />,
-        math: ({ children }) => {
-          const math = String(children);
-          return <BlockMath math={String.raw`${math}`} />;
-        },
-        inlineMath: ({ children }) => {
-          const math = String(children);
-          return <InlineMath math={String.raw`${math}`} />;
-        },
+        math: ({ value }) => <BlockMath math={value} />,
+        inlineMath: ({ value }) => <InlineMath math={value} />,
       }}
       className="prose prose-sm dark:prose-invert max-w-none"
     >
