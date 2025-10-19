@@ -9,11 +9,9 @@ import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card, CardContent } from "@/components/ui/card"
 import { Sparkles } from "lucide-react"
-import ReactMarkdown from 'react-markdown';
-import remarkMath from 'remark-math';
-import 'katex/dist/katex.min.css';
-import { BlockMath, InlineMath } from 'react-katex';
+import { InlineMath, BlockMath } from 'react-katex';
 import React from "react";
+import MathConverterInline from "./math-converter-inline";
 
 const initialState = {
   solution: "",
@@ -31,26 +29,34 @@ function SubmitButton() {
 }
 
 const MarkdownDisplay = ({ content }: { content: string }) => {
-  return (
-    <ReactMarkdown
-      remarkPlugins={[remarkMath]}
-      components={{
-        p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
-        h1: ({ node, ...props }) => <h1 className="text-2xl font-bold my-4" {...props} />,
-        h2: ({ node, ...props }) => <h2 className="text-xl font-bold my-3" {...props} />,
-        h3: ({ node, ...props }) => <h3 className="text-lg font-semibold my-2" {...props} />,
-        ul: ({ node, ...props }) => <ul className="list-disc pl-6 my-4" {...props} />,
-        ol: ({ node, ...props }) => <ol className="list-decimal pl-6 my-4" {...props} />,
-        li: ({ node, ...props }) => <li className="mb-2" {...props} />,
-        math: ({ value }) => <BlockMath math={value} />,
-        inlineMath: ({ value }) => <InlineMath math={value} />,
-      }}
-      className="prose prose-sm dark:prose-invert max-w-none"
-    >
-      {content}
-    </ReactMarkdown>
-  );
-};
+    const parts = content.split(/(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$)/g);
+  
+    return (
+      <div className="prose prose-sm dark:prose-invert max-w-none leading-relaxed">
+        {parts.map((part, index) => {
+          if (part.startsWith('$$') && part.endsWith('$$')) {
+            return <BlockMath key={index} math={part.slice(2, -2)} />;
+          }
+          if (part.startsWith('$') && part.endsWith('$')) {
+            return <InlineMath key={index} math={part.slice(1, -1)} />;
+          }
+          // Basic markdown handling for lists and bold text
+          const lines = part.split('\n').map((line, lineIndex) => {
+              if (line.startsWith('* ')) {
+                  return <li key={lineIndex}>{line.substring(2)}</li>;
+              }
+              return <React.Fragment key={lineIndex}>{line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}<br/></React.Fragment>;
+          });
+          
+          if (lines.some(l => l.type === 'li')) {
+              return <ul key={index} className="list-disc pl-5 my-4">{lines}</ul>
+          }
+  
+          return <p key={index}>{lines}</p>;
+        })}
+      </div>
+    );
+  };
 
 
 export default function PdeSolver() {
@@ -81,13 +87,16 @@ export default function PdeSolver() {
       )}
 
       {state?.solution && (
-        <div>
-            <h3 className="mb-4 text-lg font-semibold">Solution</h3>
-            <Card className="bg-muted/50">
-                <CardContent className="p-6">
-                    <MarkdownDisplay content={state.solution} />
-                </CardContent>
-            </Card>
+        <div className="space-y-6">
+            <div>
+                <h3 className="mb-4 text-lg font-semibold">Solution</h3>
+                <Card className="bg-muted/50">
+                    <CardContent className="p-6">
+                        <MarkdownDisplay content={state.solution} />
+                    </CardContent>
+                </Card>
+            </div>
+            <MathConverterInline />
         </div>
       )}
     </div>
