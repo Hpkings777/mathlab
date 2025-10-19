@@ -19,6 +19,7 @@ import {
   MessageSquareQuote,
   Camera,
   Atom,
+  TextQuote,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { AnimatedLogo } from '@/components/icons';
@@ -52,6 +53,7 @@ import WordProblemSolver from '@/components/word-problem-solver';
 import ErrorFinder from '@/components/error-finder';
 import CalculusPhysics from '@/components/calculus-physics';
 import PdeSolver from '@/components/pde-solver';
+import MathConverter from '@/components/math-converter';
 import { SVGProps } from 'react';
 
 type Module =
@@ -69,7 +71,8 @@ type Module =
   | 'test-mode'
   | 'error-finder'
   | 'calculus-physics'
-  | 'pde-solver';
+  | 'pde-solver'
+  | 'math-converter';
 
 const PlaceholderModule = ({ title }: { title: string }) => (
   <Card>
@@ -139,6 +142,8 @@ export default function Home() {
         return <CalculusPhysics />;
       case 'pde-solver':
         return <PdeSolver />;
+      case 'math-converter':
+        return <MathConverter />;
       default:
         return <Algebra />;
     }
@@ -282,6 +287,16 @@ export default function Home() {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
+                onClick={() => setActiveModule('math-converter')}
+                isActive={activeModule === 'math-converter'}
+                tooltip="Convert computer-style math into beautiful, copy-able LaTeX."
+              >
+                <TextQuote />
+                <span>Math Converter</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
                 onClick={() => setActiveModule('calculus-physics')}
                 isActive={activeModule === 'calculus-physics'}
                 tooltip="Where the language of change meets the laws of the universe."
@@ -335,3 +350,5 @@ export default function Home() {
     </SidebarProvider>
   );
 }
+
+    

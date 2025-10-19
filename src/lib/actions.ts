@@ -1,9 +1,11 @@
+
 "use server";
 
 import { aiStepByStepSolver } from "@/ai/flows/ai-step-by-step-solver";
 import { solveWordProblem } from "@/ai/flows/solve-word-problem-flow";
 import { solveCalculusPhysicsProblem } from "@/ai/flows/calculus-physics-flow";
 import { solvePde } from "@/ai/flows/solve-pde-flow";
+import { convertMath } from "@/ai/flows/convert-math-flow";
 
 
 type FormState = {
@@ -122,3 +124,33 @@ export async function solvePdeAction(
     };
   }
 }
+
+export async function convertMathAction(
+    prevState: FormState,
+    formData: FormData
+  ): Promise<FormState> {
+    const math = formData.get("math");
+  
+    if (!math || typeof math !== "string" || math.trim().length === 0) {
+      return {
+        solution: "",
+        error: "Please enter some math text to convert.",
+      };
+    }
+  
+    try {
+      const result = await convertMath({ math });
+      return {
+        solution: result.latex,
+        error: null,
+      };
+    } catch (error) {
+      console.error(error);
+      return {
+        solution: "",
+        error: "An error occurred during conversion. Please try again.",
+      };
+    }
+  }
+
+    

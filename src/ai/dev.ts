@@ -1,3 +1,4 @@
+
 'use server';
 import '@/ai/flows/ai-step-by-step-solver.ts';
 import '@/ai/flows/simplify-equation-flow.ts';
@@ -10,3 +11,6 @@ import '@/ai/flows/differentiate-equation-flow.ts';
 import '@/ai/flows/integrate-equation-flow.ts';
 import '@/ai/flows/calculus-physics-flow.ts';
 import '@/ai/flows/solve-pde-flow.ts';
+import '@/ai/flows/convert-math-flow.ts';
+
+    
