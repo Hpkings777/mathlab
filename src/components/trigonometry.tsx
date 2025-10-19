@@ -23,8 +23,8 @@ const TrigonometryTools = () => {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Trigonometric Ratios Calculator</CardTitle>
-                <CardDescription>Enter an angle in degrees to find its sine, cosine, and tangent.</CardDescription>
+                <CardTitle>Unit Circle Simulator</CardTitle>
+                <CardDescription>Adjust the angle to see how sine, cosine, and tangent values change on the unit circle.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="space-y-4">
@@ -52,14 +52,28 @@ const TrigonometryTools = () => {
 
                  <div className="w-full flex items-center justify-center p-4 bg-muted/30 rounded-md">
                     <svg viewBox="0 0 200 200" className="w-48 h-48">
+                        {/* Circle and Axes */}
                         <circle cx="100" cy="100" r="80" stroke="hsl(var(--border))" fill="none" strokeWidth="1"/>
+                        <line x1="20" y1="100" x2="180" y2="100" stroke="hsl(var(--border) / 0.5)" strokeWidth="0.5" />
+                        <line x1="100" y1="20" x2="100" y2="180" stroke="hsl(var(--border) / 0.5)" strokeWidth="0.5" />
+                        
+                        {/* Radius Line */}
                         <line x1="100" y1="100" x2={100 + 80 * cosValue} y2={100 - 80 * sinValue} stroke="hsl(var(--primary))" strokeWidth="2"/>
-                        <path d={`M 100 100 L 180 100 A 80 80 0 ${angle > 180 ? 1 : 0} 1 ${100 + 80 * cosValue} ${100 - 80 * sinValue}`} fill="hsl(var(--primary) / 0.2)" />
-                        <text x="100" y="95" textAnchor="middle" fontSize="12">{angle}°</text>
-                        {/* Sin line */}
+                        
+                        {/* Angle Arc */}
+                        <path d={`M 180 100 A 80 80 0 ${angle > 180 ? 1 : 0} 0 ${100 + 80 * cosValue} ${100 - 80 * sinValue}`} fill="hsl(var(--primary) / 0.2)" stroke="hsl(var(--primary))" strokeWidth="0.5"/>
+                        <text x="120" y="95" textAnchor="middle" fontSize="12" fill="hsl(var(--primary-foreground))">{angle}°</text>
+
+                        {/* Sin line (vertical) */}
                         <line x1={100 + 80 * cosValue} y1="100" x2={100 + 80 * cosValue} y2={100 - 80 * sinValue} stroke="hsl(var(--accent))" strokeWidth="1.5" strokeDasharray="3 3"/>
-                         {/* Cos line */}
+                        <text x={100 + 80 * cosValue + 5} y={100 - 40 * sinValue} fill="hsl(var(--accent))" fontSize="10">sin</text>
+                        
+                         {/* Cos line (horizontal) */}
                         <line x1="100" y1="100" x2={100 + 80 * cosValue} y2="100" stroke="hsl(var(--chart-2))" strokeWidth="1.5" strokeDasharray="3 3"/>
+                        <text x={100 + 40 * cosValue} y="115" fill="hsl(var(--chart-2))" fontSize="10">cos</text>
+
+                        {/* The point */}
+                        <circle cx={100 + 80 * cosValue} cy={100 - 80 * sinValue} r="3" fill="hsl(var(--primary))" />
                     </svg>
                 </div>
 
@@ -101,7 +115,7 @@ export default function Trigonometry() {
         tool={<TrigonometryTools />}
         course={trigonometryCourse}
         defaultTab='tools'
-        toolTitle='Tools'
+        toolTitle='Unit Circle'
     />
   );
 }
