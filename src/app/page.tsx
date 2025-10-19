@@ -20,6 +20,7 @@ import {
   Camera,
   Atom,
   TextQuote,
+  Info,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { AnimatedLogo } from '@/components/icons';
@@ -56,6 +57,7 @@ import PdeSolver from '@/components/pde-solver';
 import MathConverter from '@/components/math-converter';
 import { SVGProps } from 'react';
 import LoadingAnimation from '@/components/loading-animation';
+import About from '@/components/about';
 
 type Module =
   | 'calculator'
@@ -73,7 +75,8 @@ type Module =
   | 'error-finder'
   | 'calculus-physics'
   | 'pde-solver'
-  | 'math-converter';
+  | 'math-converter'
+  | 'about';
 
 const PlaceholderModule = ({ title }: { title: string }) => (
   <Card>
@@ -155,6 +158,8 @@ export default function Home() {
         return <PdeSolver />;
       case 'math-converter':
         return <MathConverter />;
+      case 'about':
+        return <About />;
       default:
         return <Algebra />;
     }
@@ -340,12 +345,20 @@ export default function Home() {
                 <span>Test Mode</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            <Separator className="my-2" />
+             <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => setActiveModule('about')}
+                isActive={activeModule === 'about'}
+                tooltip="Learn more about MathLab's features."
+              >
+                <Info />
+                <span>About</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-          <p className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden text-center w-full">
-            AIkings
-          </p>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
