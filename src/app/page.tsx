@@ -17,6 +17,7 @@ import {
   BookOpen,
   Triangle,
   MessageSquareQuote,
+  Camera,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { AnimatedLogo } from '@/components/icons';
@@ -47,6 +48,7 @@ import TestMode from '@/components/test-mode';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import WordProblemSolver from '@/components/word-problem-solver';
+import ErrorFinder from '@/components/error-finder';
 
 type Module =
   | 'calculator'
@@ -60,7 +62,8 @@ type Module =
   | 'formulas'
   | 'ai-solver'
   | 'word-problem-solver'
-  | 'test-mode';
+  | 'test-mode'
+  | 'error-finder';
 
 const PlaceholderModule = ({ title }: { title: string }) => (
   <Card>
@@ -90,6 +93,8 @@ export default function Home() {
         return <AiSolver />;
       case 'word-problem-solver':
         return <WordProblemSolver />;
+      case 'error-finder':
+        return <ErrorFinder />;
       case 'linear-algebra':
         return <LinearAlgebra />;
       case 'algebra':
@@ -233,6 +238,16 @@ export default function Home() {
               >
                 <MessageSquareQuote />
                 <span>Word Problem Solver</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => setActiveModule('error-finder')}
+                isActive={activeModule === 'error-finder'}
+                tooltip="AI Error Finder"
+              >
+                <Camera />
+                <span>AI Error Finder</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
