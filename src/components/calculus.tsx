@@ -50,7 +50,7 @@ const CalculusTools = () => {
                     <CardTitle>Calculus Workbench</CardTitle>
                     <CardDescription>Enter a mathematical expression involving 'x' to find its derivative or integral.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-2">
                     <Textarea
                         value={expression}
                         onChange={(e) => setExpression(e.target.value)}
@@ -58,6 +58,9 @@ const CalculusTools = () => {
                         rows={3}
                         className="font-mono text-base"
                     />
+                    <p className="text-sm text-muted-foreground">
+                        Example: <span className="font-mono">3x^2 + sin(x)</span>
+                    </p>
                 </CardContent>
             </Card>
 
