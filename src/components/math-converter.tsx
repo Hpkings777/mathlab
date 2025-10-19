@@ -74,7 +74,7 @@ export default function MathConverter() {
         <div className="grid gap-4">
             <div>
                 <h3 className="mb-2 text-lg font-semibold">Rendered Preview</h3>
-                <Card className="bg-muted/50 flex items-center justify-center p-6 min-h-[100px]">
+                <Card className="bg-muted/50 p-6 min-h-[100px]">
                     <BlockMath math={state.solution} />
                 </Card>
             </div>
@@ -98,5 +98,3 @@ export default function MathConverter() {
     </div>
   );
 }
-
-    
