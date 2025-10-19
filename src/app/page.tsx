@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Calculator,
   FunctionSquare,
@@ -55,6 +55,7 @@ import CalculusPhysics from '@/components/calculus-physics';
 import PdeSolver from '@/components/pde-solver';
 import MathConverter from '@/components/math-converter';
 import { SVGProps } from 'react';
+import LoadingAnimation from '@/components/loading-animation';
 
 type Module =
   | 'calculator'
@@ -109,6 +110,16 @@ const PartialIcon = (props: SVGProps<SVGSVGElement>) => (
 
 export default function Home() {
   const [activeModule, setActiveModule] = useState<Module>('algebra');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 3000); // Show loading for 3 seconds
+
+    return () => clearTimeout(timer);
+  }, []);
+
 
   const renderModule = () => {
     switch (activeModule) {
@@ -148,6 +159,10 @@ export default function Home() {
         return <Algebra />;
     }
   };
+
+  if (loading) {
+    return <LoadingAnimation />;
+  }
 
   return (
     <SidebarProvider>
