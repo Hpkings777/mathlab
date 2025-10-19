@@ -16,36 +16,45 @@ import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css';
 import { BlockMath, InlineMath } from 'react-katex';
 import React from 'react';
+import { Slider } from '@/components/ui/slider';
 
 type GameState = 'config' | 'loading' | 'testing' | 'results';
 
 const MarkdownDisplay = ({ content }: { content: string }) => {
-  return (
-    <ReactMarkdown
-      remarkPlugins={[remarkMath]}
-      components={{
-        p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
-        math: ({ children }) => {
-          const math = String(children);
-          return <BlockMath math={math} />;
-        },
-        inlineMath: ({ children }) => {
-          const math = String(children);
-          return <InlineMath math={math} />;
-        },
-      }}
-      className="prose prose-sm dark:prose-invert max-w-none"
-    >
-      {content}
-    </ReactMarkdown>
-  );
+    const parts = content.split(/(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$)/g);
+  
+    return (
+      <div className="prose prose-sm dark:prose-invert max-w-none leading-relaxed">
+        {parts.map((part, index) => {
+          if (part.startsWith('$$') && part.endsWith('$$')) {
+            return <BlockMath key={index} math={part.slice(2, -2)} />;
+          }
+          if (part.startsWith('$') && part.endsWith('$')) {
+            return <InlineMath key={index} math={part.slice(1, -1)} />;
+          }
+          const lines = part.split('\n').map((line, lineIndex) => {
+              if (line.startsWith('* ')) {
+                  return <li key={lineIndex}>{line.substring(2)}</li>;
+              }
+              return <React.Fragment key={lineIndex}>{line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}<br/></React.Fragment>;
+          });
+          
+          if (lines.some(l => l.type === 'li')) {
+              return <ul key={index} className="list-disc pl-5 my-4">{lines}</ul>
+          }
+  
+          return <p key={index}>{lines}</p>;
+        })}
+      </div>
+    );
 };
 
 
 export default function TestMode() {
   const [gameState, setGameState] = useState<GameState>('config');
   const [topic, setTopic] = useState('Algebra');
-  const [numQuestions, setNumQuestions] = useState(5);
+  const [numQuestions, setNumQuestions] = useState(10);
+  const [difficulty, setDifficulty] = useState('Medium');
   const [questions, setQuestions] = useState<Question[]>([]);
   const [userAnswers, setUserAnswers] = useState<(number | null)[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -57,7 +66,7 @@ export default function TestMode() {
     setGameState('loading');
     startTransition(async () => {
       try {
-        const result = await generateTest({ topic, numQuestions });
+        const result = await generateTest({ topic, numQuestions, difficulty });
         if (result.questions && result.questions.length > 0) {
           setQuestions(result.questions);
           setUserAnswers(Array(result.questions.length).fill(null));
@@ -105,15 +114,18 @@ export default function TestMode() {
   }
 
   const score = userAnswers.reduce((correct, answer, index) => {
+    if (index === questions.length - 1 && difficulty === 'Hard') return correct; // Don't score the bonus question
     return answer === questions[index].correctAnswerIndex ? correct + 1 : correct;
   }, 0);
+
+  const scoredQuestionsCount = difficulty === 'Hard' ? questions.length - 1 : questions.length;
 
   if (gameState === 'config') {
     return (
       <Card className="max-w-xl mx-auto">
         <CardHeader>
           <CardTitle>Configure Your Test</CardTitle>
-          <CardDescription>Select a topic and the number of questions to start your practice test.</CardDescription>
+          <CardDescription>Select a topic, difficulty, and the number of questions to start your practice test.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
@@ -131,16 +143,31 @@ export default function TestMode() {
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2">
-            <Label>Number of Questions</Label>
-            <RadioGroup defaultValue="5" value={String(numQuestions)} onValueChange={(val) => setNumQuestions(Number(val))} className="flex gap-4">
-              {[3, 5, 10].map(num => (
-                <div key={num} className="flex items-center space-x-2">
-                  <RadioGroupItem value={String(num)} id={`q-${num}`} />
-                  <Label htmlFor={`q-${num}`}>{num}</Label>
-                </div>
-              ))}
-            </RadioGroup>
+           <div className="space-y-2">
+            <Label htmlFor="difficulty">Difficulty</Label>
+            <Select value={difficulty} onValueChange={setDifficulty}>
+              <SelectTrigger id="difficulty">
+                <SelectValue placeholder="Select a difficulty" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Easy">Easy</SelectItem>
+                <SelectItem value="Medium">Medium</SelectItem>
+                <SelectItem value="Hard">Hard</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-3">
+            <div className="flex justify-between items-center">
+                <Label>Number of Questions</Label>
+                <span className="font-bold text-primary text-lg">{numQuestions}</span>
+            </div>
+            <Slider
+                value={[numQuestions]}
+                onValueChange={(val) => setNumQuestions(val[0])}
+                min={10}
+                max={100}
+                step={1}
+            />
           </div>
         </CardContent>
         <CardFooter>
@@ -164,11 +191,15 @@ export default function TestMode() {
 
   if (gameState === 'testing' && questions.length > 0) {
     const question = questions[currentQuestionIndex];
+    const isBonusQuestion = currentQuestionIndex === questions.length - 1 && difficulty === 'Hard';
+
     return (
       <Card className="max-w-3xl mx-auto">
         <CardHeader>
-          <CardTitle>Question {currentQuestionIndex + 1} of {questions.length}</CardTitle>
-          <CardDescription>Topic: {topic}</CardDescription>
+          <CardTitle>
+            {isBonusQuestion ? `Bonus Question!` : `Question ${currentQuestionIndex + 1} of ${questions.length}`}
+          </CardTitle>
+          <CardDescription>Topic: {topic} | Difficulty: {difficulty}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="text-lg font-medium p-4 border rounded-lg bg-muted/20">
@@ -205,21 +236,25 @@ export default function TestMode() {
         <CardHeader className="items-center text-center">
           <CardTitle className="text-3xl">Test Complete!</CardTitle>
           <CardDescription>You scored</CardDescription>
-          <p className="text-5xl font-bold text-primary">{score} / {questions.length}</p>
+          <p className="text-5xl font-bold text-primary">{score} / {scoredQuestionsCount}</p>
         </CardHeader>
         <CardContent>
           <h3 className="text-xl font-semibold mb-4 text-center">Review Your Answers</h3>
           <Accordion type="single" collapsible className="w-full">
-            {questions.map((q, index) => (
+            {questions.map((q, index) => {
+              const isBonus = index === questions.length - 1 && difficulty === 'Hard';
+              return (
               <AccordionItem value={`item-${index}`} key={index}>
                 <AccordionTrigger>
                   <div className="flex items-center gap-3 w-full">
-                    {userAnswers[index] === q.correctAnswerIndex ? (
+                    {isBonus ? (
+                        <Sparkles className="h-5 w-5 text-yellow-400" />
+                    ) : userAnswers[index] === q.correctAnswerIndex ? (
                       <CheckCircle2 className="h-5 w-5 text-green-500" />
                     ) : (
                       <XCircle className="h-5 w-5 text-destructive" />
                     )}
-                    <span className="font-medium">Question {index + 1}</span>
+                    <span className="font-medium">{isBonus ? "Bonus: Unsolved Problem" : `Question ${index + 1}`}</span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
@@ -227,8 +262,8 @@ export default function TestMode() {
                         <div className="font-medium">
                             <MarkdownDisplay content={q.questionText} />
                         </div>
-                        <p>Your answer: <span className={userAnswers[index] === q.correctAnswerIndex ? 'text-green-500' : 'text-destructive'}>{userAnswers[index] !== null ? <MarkdownDisplay content={q.options[userAnswers[index]!]} /> : "No answer"}</span></p>
-                        <p>Correct answer: <span className="text-green-500"><MarkdownDisplay content={q.options[q.correctAnswerIndex]} /></span></p>
+                        {!isBonus && <p>Your answer: <span className={userAnswers[index] === q.correctAnswerIndex ? 'text-green-500' : 'text-destructive'}>{userAnswers[index] !== null ? <MarkdownDisplay content={q.options[userAnswers[index]!]} /> : "No answer"}</span></p>}
+                        {!isBonus && <p>Correct answer: <span className="text-green-500"><MarkdownDisplay content={q.options[q.correctAnswerIndex]} /></span></p>}
                         <Card className="bg-background/50">
                             <CardHeader className="flex-row items-center gap-2 space-y-0">
                                 <Lightbulb className="h-5 w-5 text-yellow-400" />
@@ -241,7 +276,7 @@ export default function TestMode() {
                     </div>
                 </AccordionContent>
               </AccordionItem>
-            ))}
+            )})}
           </Accordion>
         </CardContent>
         <CardFooter>
@@ -253,5 +288,3 @@ export default function TestMode() {
 
   return null;
 }
-
-    
