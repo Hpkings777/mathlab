@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Instagram } from 'lucide-react';
+import { Instagram, Mail } from 'lucide-react';
 
 const features = [
     {
@@ -83,15 +83,24 @@ export default function About() {
                 <div className="flex flex-col items-center text-center p-4 rounded-lg bg-muted/30">
                     <h3 className="text-lg font-semibold">HPkings</h3>
                     <p className="text-sm text-muted-foreground mb-2">Creator of HP Labs</p>
-                    <a 
-                        href="https://www.instagram.com/hpkingsofficial" 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
-                    >
-                        <Instagram className="h-4 w-4" />
-                        <span>Instagram</span>
-                    </a>
+                    <div className="flex items-center gap-4">
+                        <a 
+                            href="https://www.instagram.com/hpkingsofficial" 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                        >
+                            <Instagram className="h-4 w-4" />
+                            <span>Instagram</span>
+                        </a>
+                        <a 
+                            href="mailto:kinghp734@gmail.com" 
+                            className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                        >
+                            <Mail className="h-4 w-4" />
+                            <span>Email</span>
+                        </a>
+                    </div>
                 </div>
                 <div className="flex flex-col items-center text-center p-4 rounded-lg bg-muted/30">
                     <h3 className="text-lg font-semibold">Pratham Sharma</h3>
