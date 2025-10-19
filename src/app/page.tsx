@@ -16,6 +16,7 @@ import {
   Grid3x3,
   BookOpen,
   Triangle,
+  MessageSquareQuote,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { AnimatedLogo } from '@/components/icons';
@@ -45,6 +46,7 @@ import Probability from '@/components/probability';
 import TestMode from '@/components/test-mode';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import WordProblemSolver from '@/components/word-problem-solver';
 
 type Module =
   | 'calculator'
@@ -57,6 +59,7 @@ type Module =
   | 'graphing'
   | 'formulas'
   | 'ai-solver'
+  | 'word-problem-solver'
   | 'test-mode';
 
 const PlaceholderModule = ({ title }: { title: string }) => (
@@ -85,6 +88,8 @@ export default function Home() {
         return <FormulaLibrary />;
       case 'ai-solver':
         return <AiSolver />;
+      case 'word-problem-solver':
+        return <WordProblemSolver />;
       case 'linear-algebra':
         return <LinearAlgebra />;
       case 'algebra':
@@ -214,10 +219,20 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('ai-solver')}
                 isActive={activeModule === 'ai-solver'}
-                tooltip="AI Solver"
+                tooltip="AI Equation Solver"
               >
                 <Sparkles />
-                <span>AI Solver</span>
+                <span>AI Equation Solver</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => setActiveModule('word-problem-solver')}
+                isActive={activeModule === 'word-problem-solver'}
+                tooltip="AI Word Problem Solver"
+              >
+                <MessageSquareQuote />
+                <span>Word Problem Solver</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>

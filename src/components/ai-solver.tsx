@@ -63,8 +63,9 @@ export default function AiSolver() {
 
   return (
     <div className="grid gap-6">
+      <h1 className="text-3xl font-bold">AI Equation Solver</h1>
       <p className="text-sm text-muted-foreground">
-        Enter a basic algebra or calculus problem. The AI will provide a step-by-step solution based on the Indian CBSE syllabus.
+        Enter an algebra or calculus equation. The AI will provide a step-by-step solution based on the Indian CBSE syllabus.
       </p>
       <form action={formAction} className="space-y-4">
         <Textarea
@@ -97,5 +98,3 @@ export default function AiSolver() {
     </div>
   )
 }
-
-    
