@@ -15,7 +15,6 @@ const TrigonometryTools = () => {
     const radians = angle * (Math.PI / 180);
     const sinValue = Math.sin(radians);
     const cosValue = Math.cos(radians);
-    const tanValue = Math.tan(radians);
 
     // Handle the case where tan is infinite (at 90, 270 degrees, etc.)
     const displayTan = Math.abs(cosValue) < 1e-10 ? 'Undefined' : tanValue.toFixed(4);
@@ -52,25 +51,33 @@ const TrigonometryTools = () => {
 
                  <div className="w-full flex items-center justify-center p-4 bg-muted/30 rounded-md">
                     <svg viewBox="0 0 200 200" className="w-56 h-56">
+                        {/* Grid */}
+                        <defs>
+                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="hsl(var(--border) / 0.5)" strokeWidth="0.5"/>
+                            </pattern>
+                        </defs>
+                        <rect width="200" height="200" fill="url(#grid)" />
+
                         {/* Circle and Axes */}
                         <circle cx="100" cy="100" r="80" stroke="hsl(var(--border))" fill="none" strokeWidth="1"/>
-                        <line x1="20" y1="100" x2="180" y2="100" stroke="hsl(var(--border) / 0.5)" strokeWidth="0.5" />
-                        <line x1="100" y1="20" x2="100" y2="180" stroke="hsl(var(--border) / 0.5)" strokeWidth="0.5" />
+                        <line x1="0" y1="100" x2="200" y2="100" stroke="hsl(var(--foreground) / 0.3)" strokeWidth="1" />
+                        <line x1="100" y1="0" x2="100" y2="200" stroke="hsl(var(--foreground) / 0.3)" strokeWidth="1" />
                         
                         {/* Radius Line */}
                         <line x1="100" y1="100" x2={100 + 80 * cosValue} y2={100 - 80 * sinValue} stroke="hsl(var(--primary))" strokeWidth="2"/>
                         
                         {/* Angle Arc */}
-                        <path d={`M 180 100 A 80 80 0 ${angle > 180 ? 1 : 0} 0 ${100 + 80 * cosValue} ${100 - 80 * sinValue}`} fill="hsl(var(--primary) / 0.2)" stroke="hsl(var(--primary))" strokeWidth="0.5"/>
-                        <text x="120" y="95" textAnchor="middle" fontSize="12" fill="hsl(var(--primary-foreground))">{angle}°</text>
+                        <path d={`M 180 100 A 80 80 0 ${angle > 180 ? 1 : 0} 0 ${100 + 80 * cosValue} ${100 - 80 * sinValue}`} fill="hsl(var(--primary) / 0.2)" />
+                        <text x="125" y="90" textAnchor="middle" fontSize="10" fill="hsl(var(--foreground))">{angle}°</text>
 
                         {/* Sin line (vertical) */}
                         <line x1={100 + 80 * cosValue} y1="100" x2={100 + 80 * cosValue} y2={100 - 80 * sinValue} stroke="hsl(var(--accent))" strokeWidth="1.5" strokeDasharray="3 3"/>
-                        <text x={100 + 80 * cosValue + 5} y={100 - 40 * sinValue} fill="hsl(var(--foreground))" fontSize="10">sin</text>
+                        <text x={100 + 80 * cosValue + 15} y={100 - 40 * sinValue} fill="hsl(var(--foreground))" fontSize="10">sin: {sinValue.toFixed(2)}</text>
                         
                          {/* Cos line (horizontal) */}
                         <line x1="100" y1="100" x2={100 + 80 * cosValue} y2="100" stroke="hsl(var(--chart-2))" strokeWidth="1.5" strokeDasharray="3 3"/>
-                        <text x={100 + 40 * cosValue} y="115" fill="hsl(var(--foreground))" fontSize="10">cos</text>
+                        <text x={100 + 40 * cosValue} y="115" fill="hsl(var(--foreground))" fontSize="10">cos: {cosValue.toFixed(2)}</text>
 
                         {/* The point */}
                         <circle cx={100 + 80 * cosValue} cy={100 - 80 * sinValue} r="3" fill="hsl(var(--primary))" />
