@@ -21,7 +21,7 @@ const features = [
         items: [
             { name: "Graph Plotter", description: "A powerful tool to plot multiple mathematical functions on a single graph. You can also generate equations from natural language descriptions (e.g., 'a wave that gets wider') and instantly plot derivatives and integrals." },
             { name: "Calculator", description: "A straightforward calculator for performing arithmetic operations, which keeps a history of your recent calculations for easy reference." },
-            { name: "Formula Library", description: "A searchable library of over 30 common mathematical formulas across Algebra, Geometry, Trigonometry, Calculus, and Statistics." },
+            { name: "Formula Library", description: "A searchable library of over 50 common mathematical formulas across Algebra, Geometry, Trigonometry, Calculus, and Statistics." },
         ]
     },
     {
