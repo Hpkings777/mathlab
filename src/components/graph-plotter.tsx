@@ -115,7 +115,13 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
     setEquations(equations.map(eq => (eq.id === id ? { ...eq, raw: newRaw, error: undefined, correctedEquation: null } : eq)));
   };
   
-  const generatePlotData = useCallback((validEquations: (Equation & {func: NonNullable<Equation['func']>})[]) => {
+  useEffect(() => {
+    const validEquations = equations.filter(eq => eq.func !== null) as (Equation & {func: NonNullable<Equation['func']>})[];
+    if (validEquations.length === 0) {
+      setData([]);
+      return;
+    };
+    
     const newData: DataPoint[] = [];
     const step = (xMax - xMin) / 400; // Generate 400 points
     for (let i = xMin; i <= xMax; i += step) {
@@ -137,16 +143,8 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
       newData.push(dataPoint);
     }
     setData(newData);
-  }, [xMin, xMax]);
-  
-  useEffect(() => {
-    const validEquations = equations.filter(eq => eq.func !== null) as (Equation & {func: NonNullable<Equation['func']>})[];
-    if (validEquations.length === 0) {
-      setData([]);
-      return;
-    };
-    generatePlotData(validEquations);
-  }, [equations, generatePlotData]);
+
+  }, [equations, xMin, xMax]);
 
 
   
