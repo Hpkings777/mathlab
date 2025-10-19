@@ -89,7 +89,7 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
             try {
                 const analysis = await analyzeGraphEquation({ equation: eqRaw });
                 if (analysis.error || !analysis.jsExpression) {
-                    setEquations(current => current.map(e => e.id === id ? { ...e, func: null, description: analysis.description, error: analysis.error || "HP couldn't parse the equation.", isLoading: false } : e));
+                    setEquations(current => current.map(e => e.id === id ? { ...e, func: null, description: analysis.description, error: analysis.error || "AI couldn't parse the equation.", isLoading: false } : e));
                     resolve(false);
                     return;
                 }
@@ -167,7 +167,7 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
       try {
         const genResult = await generateGraphEquation({ description: aiDescription });
         if (genResult.error || !genResult.equation) {
-          toast({ title: 'HP Generation Failed', description: genResult.error || 'Could not generate an equation from the description.', variant: 'destructive'});
+          toast({ title: 'AI Generation Failed', description: genResult.error || 'Could not generate an equation from the description.', variant: 'destructive'});
           setEquations(current => current.filter(eq => eq.id !== newEqId));
           return;
         }
@@ -177,10 +177,10 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
         if (success) {
           setAiDescription('');
         } else {
-          toast({ title: 'Plotting Failed', description: 'HP generated an equation, but it could not be plotted. You can try editing it.', variant: 'destructive'});
+          toast({ title: 'Plotting Failed', description: 'AI generated an equation, but it could not be plotted. You can try editing it.', variant: 'destructive'});
         }
       } catch (error) {
-        toast({ title: 'Error', description: 'An unexpected error occurred during HP generation.', variant: 'destructive'});
+        toast({ title: 'Error', description: 'An unexpected error occurred during AI generation.', variant: 'destructive'});
         setEquations(current => current.filter(eq => eq.id !== newEqId));
       }
     });
@@ -229,7 +229,7 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
         <Card>
           <CardContent className="p-4 grid gap-4">
               <div className="space-y-2">
-                  <p className="text-sm font-medium text-primary">Generate with HP</p>
+                  <p className="text-sm font-medium text-primary">Generate with AI</p>
                   <div className="flex items-center gap-2">
                       <Input
                           type="text"

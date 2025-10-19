@@ -22,7 +22,7 @@ function SubmitButton() {
   const { pending } = useFormStatus()
   return (
     <Button type="submit" disabled={pending} size="lg" className="w-full font-bold">
-      {pending ? "Solving..." : "Solve with HP"}
+      {pending ? "Solving..." : "Solve with AI"}
       {pending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
     </Button>
   )
@@ -54,7 +54,7 @@ export default function PdeSolver() {
     <div className="grid gap-6">
        <h1 className="text-3xl font-bold">Partial Differential Equation Solver</h1>
       <p className="text-sm text-muted-foreground">
-        Enter a partial differential equation from physics (e.g., the Heat Equation, Wave Equation). HP will provide a step-by-step solution.
+        Enter a partial differential equation from physics (e.g., the Heat Equation, Wave Equation). AI will provide a step-by-step solution.
       </p>
       <form action={formAction} className="space-y-4">
         <Textarea
@@ -77,7 +77,7 @@ export default function PdeSolver() {
       {state?.solution && (
         <div className="space-y-6">
             <div>
-                <h3 className="mb-4 text-lg font-semibold">Solution from HP</h3>
+                <h3 className="mb-4 text-lg font-semibold">Solution from AI</h3>
                 <Card className="bg-muted/50">
                     <CardContent className="p-6">
                         <MarkdownDisplay content={state.solution} />

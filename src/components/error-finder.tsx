@@ -101,9 +101,9 @@ export default function ErrorFinder() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">HP Error Finder</h1>
+      <h1 className="text-3xl font-bold">AI Error Finder</h1>
       <p className="text-sm text-muted-foreground">
-        Upload a picture of your math solution, and HP will check it for errors.
+        Upload a picture of your math solution, and AI will check it for errors.
       </p>
 
       {!image ? (
@@ -143,14 +143,14 @@ export default function ErrorFinder() {
       )}
       
       <Button onClick={handleFindError} disabled={isPending || !image} size="lg" className="font-bold">
-        {isPending ? 'Analyzing...' : 'Find Errors with HP'}
+        {isPending ? 'Analyzing...' : 'Find Errors with AI'}
         {isPending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
       </Button>
 
       {analysisResult && (
         <div className="space-y-6">
           <div>
-            <h3 className="mb-4 text-lg font-semibold">HP's Analysis</h3>
+            <h3 className="mb-4 text-lg font-semibold">AI's Analysis</h3>
             <Card className="bg-muted/50">
               <CardHeader>
                 <CardTitle className={`flex items-center gap-2 ${analysisResult.hasError ? 'text-destructive' : 'text-green-500'}`}>

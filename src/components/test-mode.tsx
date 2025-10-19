@@ -62,7 +62,7 @@ export default function TestMode() {
           setCurrentQuestionIndex(0);
           setGameState('testing');
         } else {
-          setError('HP could not generate a test for this topic. Please try again.');
+          setError('AI could not generate a test for this topic. Please try again.');
           setGameState('config');
         }
       } catch (e) {
@@ -120,7 +120,7 @@ export default function TestMode() {
     return (
       <Card className="max-w-xl mx-auto">
         <CardHeader>
-          <CardTitle>Configure Your Test with HP</CardTitle>
+          <CardTitle>Configure Your Test with AI</CardTitle>
           <CardDescription>Select a topic, difficulty, and the number of questions to start your practice test.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -179,7 +179,7 @@ export default function TestMode() {
     return (
       <div className="flex flex-col items-center justify-center gap-4 p-8">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <h2 className="text-xl font-semibold text-muted-foreground">HP is generating your test...</h2>
+        <h2 className="text-xl font-semibold text-muted-foreground">AI is generating your test...</h2>
         <p>Your AI-powered exam is being created!</p>
       </div>
     )
@@ -268,7 +268,7 @@ export default function TestMode() {
                         <Card className="bg-background/50">
                             <CardHeader className="flex-row items-center gap-2 space-y-0">
                                 <Lightbulb className="h-5 w-5 text-yellow-400" />
-                                <CardTitle className="text-md">HP's Explanation</CardTitle>
+                                <CardTitle className="text-md">AI's Explanation</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <MarkdownDisplay content={q.explanation} />

@@ -22,7 +22,7 @@ function SubmitButton() {
   const { pending } = useFormStatus()
   return (
     <Button type="submit" disabled={pending} size="lg" className="w-full font-bold">
-      {pending ? "Solving..." : "Solve with HP"}
+      {pending ? "Solving..." : "Solve with AI"}
       {pending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
     </Button>
   )
@@ -77,7 +77,7 @@ export default function CalculusPhysics() {
       {state?.solution && (
         <div className="space-y-6">
             <div>
-                <h3 className="mb-4 text-lg font-semibold">Solution from HP</h3>
+                <h3 className="mb-4 text-lg font-semibold">Solution from AI</h3>
                 <Card className="bg-muted/50">
                     <CardContent className="p-6">
                         <MarkdownDisplay content={state.solution} />

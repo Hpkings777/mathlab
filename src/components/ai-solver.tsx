@@ -22,7 +22,7 @@ function SubmitButton() {
   const { pending } = useFormStatus()
   return (
     <Button type="submit" disabled={pending} size="lg" className="w-full font-bold">
-      {pending ? "Solving..." : "Solve with HP"}
+      {pending ? "Solving..." : "Solve with AI"}
       {pending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
     </Button>
   )
@@ -52,9 +52,9 @@ export default function AiSolver() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">HP Equation Solver</h1>
+      <h1 className="text-3xl font-bold">AI Equation Solver</h1>
       <p className="text-sm text-muted-foreground">
-        Enter an algebra or calculus equation. HP will provide a step-by-step solution based on the Indian CBSE syllabus.
+        Enter an algebra or calculus equation. AI will provide a step-by-step solution based on the Indian CBSE syllabus.
       </p>
       <form action={formAction} className="space-y-4">
         <Textarea
@@ -77,7 +77,7 @@ export default function AiSolver() {
       {state?.solution && (
         <div className="space-y-6">
             <div>
-                <h3 className="mb-4 text-lg font-semibold">Solution from HP</h3>
+                <h3 className="mb-4 text-lg font-semibold">Solution from AI</h3>
                 <Card className="bg-muted/50">
                     <CardContent className="p-6">
                         <MarkdownDisplay content={state.solution} />

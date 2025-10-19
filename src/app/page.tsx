@@ -259,40 +259,40 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('ai-solver')}
                 isActive={activeModule === 'ai-solver'}
-                tooltip="Harnessing HP's intelligence to unravel the complexity of equations."
+                tooltip="Harnessing AI's intelligence to unravel the complexity of equations."
               >
                 <Sparkles />
-                <span>HP Equation Solver</span>
+                <span>AI Equation Solver</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={() => setActiveModule('word-problem-solver')}
                 isActive={activeModule === 'word-problem-solver'}
-                tooltip="Translating real-world stories into the language of mathematics with HP."
+                tooltip="Translating real-world stories into the language of mathematics with AI."
               >
                 <MessageSquareQuote />
-                <span>HP Word Problem Solver</span>
+                <span>AI Word Problem Solver</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={() => setActiveModule('error-finder')}
                 isActive={activeModule === 'error-finder'}
-                tooltip="Let HP be a second pair of eyes to help you learn from your mistakes."
+                tooltip="Let AI be a second pair of eyes to help you learn from your mistakes."
               >
                 <Camera />
-                <span>HP Error Finder</span>
+                <span>AI Error Finder</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={() => setActiveModule('math-converter')}
                 isActive={activeModule === 'math-converter'}
-                tooltip="Convert computer-style math into beautiful, copy-able LaTeX with HP."
+                tooltip="Convert computer-style math into beautiful, copy-able LaTeX with AI."
               >
                 <TextQuote />
-                <span>HP Math Converter</span>
+                <span>AI Math Converter</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
@@ -329,7 +329,7 @@ export default function Home() {
         </SidebarContent>
         <SidebarFooter>
           <p className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden text-center w-full">
-            HPkings
+            AIkings
           </p>
         </SidebarFooter>
       </Sidebar>

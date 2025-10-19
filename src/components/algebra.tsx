@@ -77,7 +77,7 @@ function QuadraticSolver() {
         <CardTitle>Quadratic Equation Solver</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-foreground">Enter any algebraic equation. HP will simplify it and solve for x if it's a quadratic equation.</p>
+        <p className="text-foreground">Enter any algebraic equation. AI will simplify it and solve for x if it's a quadratic equation.</p>
         <div className="space-y-2">
             <Label htmlFor="equation">Equation</Label>
             <Textarea 
@@ -89,7 +89,7 @@ function QuadraticSolver() {
                 />
         </div>
         <Button onClick={handleSolve} disabled={isPending}>
-            {isPending ? "Solving..." : "Solve with HP"}
+            {isPending ? "Solving..." : "Solve with AI"}
             {isPending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
         </Button>
         {solverState.error && (
