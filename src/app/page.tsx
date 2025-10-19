@@ -134,7 +134,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('algebra')}
                 isActive={activeModule === 'algebra'}
-                tooltip="Algebra"
+                tooltip="Algebra is the intellectual instrument for rendering clear the quantitative aspects of the world."
               >
                 <Sigma />
                 <span>Algebra</span>
@@ -144,7 +144,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('geometry')}
                 isActive={activeModule === 'geometry'}
-                tooltip="Geometry"
+                tooltip="The knowledge of which geometry aims is the knowledge of the eternal."
               >
                 <Triangle />
                 <span>Geometry</span>
@@ -154,7 +154,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('trigonometry')}
                 isActive={activeModule === 'trigonometry'}
-                tooltip="Trigonometry"
+                tooltip="There is perhaps nothing which so occupies the middle position of mathematics as trigonometry."
               >
                 <Pi />
                 <span>Trigonometry</span>
@@ -164,7 +164,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('calculus')}
                 isActive={activeModule === 'calculus'}
-                tooltip="Calculus"
+                tooltip="Calculus is the language God wrote the universe in."
               >
                 <Baseline />
                 <span>Calculus</span>
@@ -174,7 +174,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('probability')}
                 isActive={activeModule === 'probability'}
-                tooltip="Probability & Stats"
+                tooltip="Probability is the very guide of life."
               >
                 <AreaChart />
                 <span>Probability & Stats</span>
@@ -184,7 +184,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('linear-algebra')}
                 isActive={activeModule === 'linear-algebra'}
-                tooltip="Linear Algebra"
+                tooltip="Matrix algebra is a powerful tool for solving systems of equations and representing complex data."
               >
                 <Grid3x3 />
                 <span>Linear Algebra</span>
@@ -197,7 +197,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('graphing')}
                 isActive={activeModule === 'graphing'}
-                tooltip="Graphing"
+                tooltip="A picture is worth a thousand words, especially in mathematics."
               >
                 <FunctionSquare />
                 <span>Graph Plotter</span>
@@ -207,7 +207,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('calculator')}
                 isActive={activeModule === 'calculator'}
-                tooltip="Calculator"
+                tooltip="For the quick checks and balances of your mathematical journey."
               >
                 <Calculator />
                 <span>Calculator</span>
@@ -217,7 +217,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('formulas')}
                 isActive={activeModule === 'formulas'}
-                tooltip="Formula Library"
+                tooltip="A formula is a shorthand for a story."
               >
                 <Library />
                 <span>Formula Library</span>
@@ -229,7 +229,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('ai-solver')}
                 isActive={activeModule === 'ai-solver'}
-                tooltip="AI Equation Solver"
+                tooltip="Harnessing intelligence to unravel the complexity of equations."
               >
                 <Sparkles />
                 <span>AI Equation Solver</span>
@@ -239,7 +239,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('word-problem-solver')}
                 isActive={activeModule === 'word-problem-solver'}
-                tooltip="AI Word Problem Solver"
+                tooltip="Translating real-world stories into the language of mathematics."
               >
                 <MessageSquareQuote />
                 <span>Word Problem Solver</span>
@@ -249,7 +249,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('error-finder')}
                 isActive={activeModule === 'error-finder'}
-                tooltip="AI Error Finder"
+                tooltip="A second pair of eyes to help you learn from your mistakes."
               >
                 <Camera />
                 <span>AI Error Finder</span>
@@ -259,7 +259,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('calculus-physics')}
                 isActive={activeModule === 'calculus-physics'}
-                tooltip="Calculus Physics Solver"
+                tooltip="Where the language of change meets the laws of the universe."
               >
                 <Atom />
                 <span>Calculus Physics</span>
@@ -269,7 +269,7 @@ export default function Home() {
               <SidebarMenuButton
                 onClick={() => setActiveModule('test-mode')}
                 isActive={activeModule === 'test-mode'}
-                tooltip="Test Mode"
+                tooltip="Put your knowledge to the ultimate test."
               >
                 <FlaskConical />
                 <span>Test Mode</span>
