@@ -334,24 +334,6 @@ function SimilarityVisualizer() {
     );
 }
 
-const SimulationCard = ({ title, children }: { title: string, children: React.ReactNode }) => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Card className="cursor-pointer hover:border-primary transition-colors h-full flex flex-col">
-            <CardHeader>
-                <CardTitle>{title}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex-grow flex items-center justify-center text-muted-foreground">
-                Click to open simulation
-            </CardContent>
-        </Card>
-      </DialogTrigger>
-      <DialogContent className="max-w-4xl">
-        {children}
-      </DialogContent>
-    </Dialog>
-  );
-
 const GeometryTools = () => (
     <div className='grid md:grid-cols-2 gap-6'>
         <Dialog>
@@ -476,5 +458,3 @@ export default function Geometry() {
     />
   );
 }
-
-    
