@@ -22,7 +22,7 @@ type GameState = 'config' | 'loading' | 'testing' | 'results';
 
 const MarkdownDisplay = ({ content }: { content: string }) => {
     const parts = content.split(/(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$)/g);
-  
+
     return (
       <div className="prose prose-sm dark:prose-invert max-w-none leading-relaxed">
         {parts.map((part, index) => {
@@ -38,11 +38,11 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
               }
               return <React.Fragment key={lineIndex}>{line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}<br/></React.Fragment>;
           });
-          
+
           if (lines.some(l => l.type === 'li')) {
               return <ul key={index} className="list-disc pl-5 my-4">{lines}</ul>
           }
-  
+
           return <p key={index}>{lines}</p>;
         })}
       </div>
@@ -114,11 +114,18 @@ export default function TestMode() {
   }
 
   const score = userAnswers.reduce((correct, answer, index) => {
-    if (index === questions.length - 1 && difficulty === 'Hard') return correct; // Don't score the bonus question
-    return answer === questions[index].correctAnswerIndex ? correct + 1 : correct;
+    // Do not score the bonus question in 'Hard' mode
+    if (difficulty === 'Hard' && index === questions.length - 1) {
+      return correct;
+    }
+    if (answer === questions[index].correctAnswerIndex) {
+      return correct + 1;
+    }
+    return correct;
   }, 0);
 
-  const scoredQuestionsCount = difficulty === 'Hard' ? questions.length - 1 : questions.length;
+  const scoredQuestionsCount = difficulty === 'Hard' && questions.length > 0 ? questions.length - 1 : questions.length;
+
 
   if (gameState === 'config') {
     return (
@@ -243,13 +250,14 @@ export default function TestMode() {
           <Accordion type="single" collapsible className="w-full">
             {questions.map((q, index) => {
               const isBonus = index === questions.length - 1 && difficulty === 'Hard';
+              const isCorrect = userAnswers[index] === q.correctAnswerIndex;
               return (
               <AccordionItem value={`item-${index}`} key={index}>
                 <AccordionTrigger>
                   <div className="flex items-center gap-3 w-full">
                     {isBonus ? (
                         <Sparkles className="h-5 w-5 text-yellow-400" />
-                    ) : userAnswers[index] === q.correctAnswerIndex ? (
+                    ) : isCorrect ? (
                       <CheckCircle2 className="h-5 w-5 text-green-500" />
                     ) : (
                       <XCircle className="h-5 w-5 text-destructive" />
@@ -262,8 +270,12 @@ export default function TestMode() {
                         <div className="font-medium">
                             <MarkdownDisplay content={q.questionText} />
                         </div>
-                        {!isBonus && <p>Your answer: <span className={userAnswers[index] === q.correctAnswerIndex ? 'text-green-500' : 'text-destructive'}>{userAnswers[index] !== null ? <MarkdownDisplay content={q.options[userAnswers[index]!]} /> : "No answer"}</span></p>}
-                        {!isBonus && <p>Correct answer: <span className="text-green-500"><MarkdownDisplay content={q.options[q.correctAnswerIndex]} /></span></p>}
+                        {!isBonus && (
+                            <>
+                                <p>Your answer: <span className={isCorrect ? 'text-green-500' : 'text-destructive'}>{userAnswers[index] !== null ? <MarkdownDisplay content={q.options[userAnswers[index]!]} /> : "No answer"}</span></p>
+                                {!isCorrect && <p>Correct answer: <span className="text-green-500"><MarkdownDisplay content={q.options[q.correctAnswerIndex]} /></span></p>}
+                            </>
+                        )}
                         <Card className="bg-background/50">
                             <CardHeader className="flex-row items-center gap-2 space-y-0">
                                 <Lightbulb className="h-5 w-5 text-yellow-400" />
