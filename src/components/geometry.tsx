@@ -365,7 +365,12 @@ const GeometryTools = () => (
                     </CardContent>
                 </Card>
             </DialogTrigger>
-            <DialogContent className="max-w-4xl"><PythagoreanTheoremVisualizer /></DialogContent>
+            <DialogContent className="max-w-4xl">
+              <DialogHeader>
+                <DialogTitle>Pythagorean Theorem Visualizer</DialogTitle>
+              </DialogHeader>
+              <PythagoreanTheoremVisualizer />
+            </DialogContent>
         </Dialog>
         <Dialog>
             <DialogTrigger asChild>
@@ -378,7 +383,12 @@ const GeometryTools = () => (
                     </CardContent>
                 </Card>
             </DialogTrigger>
-            <DialogContent className="max-w-xl"><CircleProperties /></DialogContent>
+            <DialogContent className="max-w-xl">
+              <DialogHeader>
+                <DialogTitle>Circle Properties</DialogTitle>
+              </DialogHeader>
+              <CircleProperties />
+            </DialogContent>
         </Dialog>
         <Dialog>
             <DialogTrigger asChild>
@@ -391,7 +401,12 @@ const GeometryTools = () => (
                     </CardContent>
                 </Card>
             </DialogTrigger>
-            <DialogContent className="max-w-4xl"><ThalesTheoremVisualizer /></DialogContent>
+            <DialogContent className="max-w-4xl">
+              <DialogHeader>
+                <DialogTitle>Thales' Theorem (BPT) Visualizer</DialogTitle>
+              </DialogHeader>
+              <ThalesTheoremVisualizer />
+            </DialogContent>
         </Dialog>
         <Dialog>
             <DialogTrigger asChild>
@@ -404,7 +419,12 @@ const GeometryTools = () => (
                     </CardContent>
                 </Card>
             </DialogTrigger>
-            <DialogContent className="max-w-4xl"><CircleAngleVisualizer /></DialogContent>
+            <DialogContent className="max-w-4xl">
+              <DialogHeader>
+                <DialogTitle>Circle Angle Theorem</DialogTitle>
+              </DialogHeader>
+              <CircleAngleVisualizer />
+            </DialogContent>
         </Dialog>
          <Dialog>
             <DialogTrigger asChild>
@@ -417,7 +437,12 @@ const GeometryTools = () => (
                     </CardContent>
                 </Card>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl"><ParallelLinesVisualizer /></DialogContent>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Parallel Lines Properties</DialogTitle>
+              </DialogHeader>
+              <ParallelLinesVisualizer />
+            </DialogContent>
         </Dialog>
          <Dialog>
             <DialogTrigger asChild>
@@ -430,7 +455,12 @@ const GeometryTools = () => (
                     </CardContent>
                 </Card>
             </DialogTrigger>
-            <DialogContent className="max-w-4xl"><SimilarityVisualizer /></DialogContent>
+            <DialogContent className="max-w-4xl">
+              <DialogHeader>
+                <DialogTitle>Triangle Similarity</DialogTitle>
+              </DialogHeader>
+              <SimilarityVisualizer />
+            </DialogContent>
         </Dialog>
     </div>
 );
