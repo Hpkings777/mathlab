@@ -1,6 +1,8 @@
 
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Instagram } from 'lucide-react';
 
 const features = [
     {
@@ -72,6 +74,32 @@ export default function About() {
                 </AccordionItem>
             ))}
         </Accordion>
+
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-2xl font-bold">Meet the Creators</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-6 md:grid-cols-2">
+                <div className="flex flex-col items-center text-center p-4 rounded-lg bg-muted/30">
+                    <h3 className="text-lg font-semibold">hpkingsoffical</h3>
+                    <p className="text-sm text-muted-foreground mb-2">Creator & Lead Developer</p>
+                    <a 
+                        href="https://www.instagram.com/hpkingsoffical" 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                    >
+                        <Instagram className="h-4 w-4" />
+                        <span>hpkingsoffical</span>
+                    </a>
+                </div>
+                <div className="flex flex-col items-center text-center p-4 rounded-lg bg-muted/30">
+                    <h3 className="text-lg font-semibold">Pratham Sharma</h3>
+                    <p className="text-sm text-muted-foreground">Senior Developer</p>
+                     <p className="mt-2 text-xs text-muted-foreground">Acknowledged for significant contributions and guidance throughout the project.</p>
+                </div>
+            </CardContent>
+        </Card>
     </div>
   );
 }
