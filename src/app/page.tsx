@@ -328,20 +328,20 @@ export default function Home() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-          <ThemeToggle />
           <p className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden text-center w-full">
             HPkings
           </p>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm md:justify-end">
+        <header className="flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm">
           <div className="flex w-full items-center justify-start gap-2">
             <SidebarTrigger className="md:hidden" />
             <h2 className="text-lg font-bold tracking-tighter sm:text-xl">
               MathLab
             </h2>
           </div>
+          <ThemeToggle />
         </header>
         <main className="flex-1 overflow-y-auto p-4 md:p-8">
           {renderModule()}
