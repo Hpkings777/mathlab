@@ -261,10 +261,10 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
                               className="text-base flex-grow font-mono"
                               disabled={isPending || eq.isLoading}
                           />
-                           <Button variant="ghost" size="icon" onClick={() => handleDifferentiate(eq.raw)} disabled={isPending || !eq.func}>
+                           <Button variant="ghost" size="icon" onClick={() => handleDifferentiate(eq.raw)} disabled={isPending || !eq.raw}>
                               <TrendingUp className="h-4 w-4" />
                           </Button>
-                           <Button variant="ghost" size="icon" onClick={() => handleIntegrate(eq.raw)} disabled={isPending || !eq.func}>
+                           <Button variant="ghost" size="icon" onClick={() => handleIntegrate(eq.raw)} disabled={isPending || !eq.raw}>
                               <AreaChart className="h-4 w-4" />
                           </Button>
                           <Button variant="ghost" size="icon" onClick={() => removeEquation(eq.id)} disabled={isPending}>
