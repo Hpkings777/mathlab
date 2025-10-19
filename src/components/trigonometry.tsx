@@ -51,7 +51,7 @@ const TrigonometryTools = () => {
                 </div>
 
                  <div className="w-full flex items-center justify-center p-4 bg-muted/30 rounded-md">
-                    <svg viewBox="0 0 200 200" className="w-48 h-48">
+                    <svg viewBox="0 0 200 200" className="w-56 h-56">
                         {/* Circle and Axes */}
                         <circle cx="100" cy="100" r="80" stroke="hsl(var(--border))" fill="none" strokeWidth="1"/>
                         <line x1="20" y1="100" x2="180" y2="100" stroke="hsl(var(--border) / 0.5)" strokeWidth="0.5" />
@@ -66,11 +66,11 @@ const TrigonometryTools = () => {
 
                         {/* Sin line (vertical) */}
                         <line x1={100 + 80 * cosValue} y1="100" x2={100 + 80 * cosValue} y2={100 - 80 * sinValue} stroke="hsl(var(--accent))" strokeWidth="1.5" strokeDasharray="3 3"/>
-                        <text x={100 + 80 * cosValue + 5} y={100 - 40 * sinValue} fill="hsl(var(--accent))" fontSize="10">sin</text>
+                        <text x={100 + 80 * cosValue + 5} y={100 - 40 * sinValue} fill="hsl(var(--foreground))" fontSize="10">sin</text>
                         
                          {/* Cos line (horizontal) */}
                         <line x1="100" y1="100" x2={100 + 80 * cosValue} y2="100" stroke="hsl(var(--chart-2))" strokeWidth="1.5" strokeDasharray="3 3"/>
-                        <text x={100 + 40 * cosValue} y="115" fill="hsl(var(--chart-2))" fontSize="10">cos</text>
+                        <text x={100 + 40 * cosValue} y="115" fill="hsl(var(--foreground))" fontSize="10">cos</text>
 
                         {/* The point */}
                         <circle cx={100 + 80 * cosValue} cy={100 - 80 * sinValue} r="3" fill="hsl(var(--primary))" />
