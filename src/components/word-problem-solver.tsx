@@ -1,7 +1,8 @@
 
 "use client"
 
-import { useActionState, useFormStatus } from "react"
+import { useActionState } from "react"
+import { useFormStatus } from "react-dom"
 import { solveWordProblemAction } from "@/lib/actions"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
