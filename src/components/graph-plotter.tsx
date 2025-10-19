@@ -17,7 +17,9 @@ import {
 } from 'recharts';
 import { analyzeGraphEquation } from '@/ai/flows/analyze-graph-equation-flow';
 import { generateGraphEquation } from '@/ai/flows/generate-graph-equation-flow';
-import { Loader2, Plus, Sparkles, Trash2, RefreshCcw } from 'lucide-react';
+import { differentiateEquation } from '@/ai/flows/differentiate-equation-flow';
+import { integrateEquation } from '@/ai/flows/integrate-equation-flow';
+import { Loader2, Plus, Sparkles, Trash2, RefreshCcw, TrendingUp, AreaChart } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Label } from './ui/label';
@@ -65,12 +67,14 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
   const [isPending, startTransition] = useTransition();
 
   const addEquation = useCallback((raw = '') => {
+    let newId = '';
     setEquations(current => {
-      const newId = `eq-${Date.now()}`;
+      newId = `eq-${Date.now()}`;
       const newColor = getNewColor(current.length);
-      const newEquation: Equation = { id: newId, raw, func: null, description: '', color: newColor, isLoading: false };
+      const newEquation: Equation = { id: newId, raw, func: null, description: '', color: newColor, isLoading: true };
       return [...current, newEquation];
     });
+    return newId;
   }, []);
   
   const processSingleEquation = useCallback((id: string, eqRaw: string) => {
@@ -157,15 +161,9 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
   const handleGenerateFromAI = () => {
     if(!aiDescription.trim()) return;
     startGenerating(async () => {
-        let newEqId: string | null = null;
-        setEquations(current => {
-            const newId = `eq-${Date.now()}`;
-            const newColor = getNewColor(current.length);
-            const newEquation = { id: newId, raw: '', func: null, description: '', color: newColor, isLoading: true };
-            newEqId = newEquation.id;
-            return [...current, newEquation];
-        });
-
+        const newEqId = addEquation('');
+        setEquations(current => current.map(e => e.id === newEqId ? { ...e, isLoading: true } : e));
+        
       try {
         const genResult = await generateGraphEquation({ description: aiDescription });
         if (genResult.error || !genResult.equation) {
@@ -194,6 +192,36 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
     setYMin(defaultYMin);
     setYMax(defaultYMax);
   }
+
+  const handleDifferentiate = (expression: string) => {
+    startTransition(async () => {
+      toast({ title: "Differentiating...", description: expression });
+      const { derivative, error } = await differentiateEquation({ expression });
+      if (error || !derivative) {
+        toast({ title: "Failed to Differentiate", description: error, variant: "destructive" });
+      } else {
+        const newId = addEquation(derivative);
+        await processSingleEquation(newId, derivative);
+        toast({ title: "Derivative Plotted", description: `d/dx(${expression}) = ${derivative}`});
+      }
+    });
+  };
+
+  const handleIntegrate = (expression: string) => {
+    startTransition(async () => {
+      toast({ title: "Integrating...", description: expression });
+      const { integral, error } = await integrateEquation({ expression });
+      if (error || !integral) {
+        toast({ title: "Failed to Integrate", description: error, variant: "destructive" });
+      } else {
+        // Remove the "+ C" for plotting, assuming C=0
+        const plotExpression = integral.replace(/\s*\+\s*C\s*$/, '');
+        const newId = addEquation(plotExpression);
+        await processSingleEquation(newId, plotExpression);
+        toast({ title: "Integral Plotted", description: `∫(${expression})dx = ${integral}`});
+      }
+    });
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -233,6 +261,12 @@ export default function GraphPlotter({ initialEquations }: GraphPlotterProps) {
                               className="text-base flex-grow font-mono"
                               disabled={isPending || eq.isLoading}
                           />
+                           <Button variant="ghost" size="icon" onClick={() => handleDifferentiate(eq.raw)} disabled={isPending || !eq.func}>
+                              <TrendingUp className="h-4 w-4" />
+                          </Button>
+                           <Button variant="ghost" size="icon" onClick={() => handleIntegrate(eq.raw)} disabled={isPending || !eq.func}>
+                              <AreaChart className="h-4 w-4" />
+                          </Button>
                           <Button variant="ghost" size="icon" onClick={() => removeEquation(eq.id)} disabled={isPending}>
                               <Trash2 className="h-4 w-4 text-destructive/80" />
                           </Button>
