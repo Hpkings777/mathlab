@@ -22,41 +22,29 @@ function SubmitButton() {
   const { pending } = useFormStatus()
   return (
     <Button type="submit" disabled={pending} size="lg" className="w-full font-bold">
-      {pending ? "Solving..." : "Solve with AI"}
+      {pending ? "Solving..." : "Solve with HP"}
       {pending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
     </Button>
   )
 }
 
 const MarkdownDisplay = ({ content }: { content: string }) => {
-    const parts = content.split(/(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$)/g);
-  
-    return (
-      <div className="prose prose-sm dark:prose-invert max-w-none leading-relaxed">
-        {parts.map((part, index) => {
-          if (part.startsWith('$$') && part.endsWith('$$')) {
-            return <BlockMath key={index} math={part.slice(2, -2)} />;
-          }
-          if (part.startsWith('$') && part.endsWith('$')) {
-            return <InlineMath key={index} math={part.slice(1, -1)} />;
-          }
-          // Basic markdown handling for lists and bold text
-          const lines = part.split('\n').map((line, lineIndex) => {
-              if (line.startsWith('* ')) {
-                  return <li key={lineIndex}>{line.substring(2)}</li>;
-              }
-              return <React.Fragment key={lineIndex}>{line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}<br/></React.Fragment>;
-          });
-          
-          if (lines.some(l => l.type === 'li')) {
-              return <ul key={index} className="list-disc pl-5 my-4">{lines}</ul>
-          }
-  
-          return <p key={index}>{lines}</p>;
-        })}
-      </div>
-    );
-  };
+  const parts = content.split(/(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$)/g);
+
+  return (
+    <div className="prose prose-sm dark:prose-invert max-w-none leading-relaxed">
+      {parts.map((part, index) => {
+        if (part.startsWith('$$') && part.endsWith('$$')) {
+          return <BlockMath key={index} math={part.slice(2, -2)} />;
+        }
+        if (part.startsWith('$') && part.endsWith('$')) {
+          return <InlineMath key={index} math={part.slice(1, -1)} />;
+        }
+        return <p key={index}>{part}</p>;
+      })}
+    </div>
+  );
+};
 
 
 export default function PdeSolver() {
@@ -66,7 +54,7 @@ export default function PdeSolver() {
     <div className="grid gap-6">
        <h1 className="text-3xl font-bold">Partial Differential Equation Solver</h1>
       <p className="text-sm text-muted-foreground">
-        Enter a partial differential equation from physics (e.g., the Heat Equation, Wave Equation). The AI will provide a step-by-step solution.
+        Enter a partial differential equation from physics (e.g., the Heat Equation, Wave Equation). HP will provide a step-by-step solution.
       </p>
       <form action={formAction} className="space-y-4">
         <Textarea
@@ -89,7 +77,7 @@ export default function PdeSolver() {
       {state?.solution && (
         <div className="space-y-6">
             <div>
-                <h3 className="mb-4 text-lg font-semibold">Solution</h3>
+                <h3 className="mb-4 text-lg font-semibold">Solution from HP</h3>
                 <Card className="bg-muted/50">
                     <CardContent className="p-6">
                         <MarkdownDisplay content={state.solution} />

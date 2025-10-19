@@ -42,7 +42,7 @@ export const trigonometryCourse: Course = {
         {
           type: 'example',
           title: 'The #1 Identity: Pythagorean Identity',
-          content: '$$sin²(θ) + cos²(θ) = 1$$\nThis identity comes directly from the Pythagorean theorem and is the foundation for many other proofs.',
+          content: '$$sin^2(θ) + cos^2(θ) = 1$$\nThis identity comes directly from the Pythagorean theorem and is the foundation for many other proofs.',
         },
         {
           type: 'question',

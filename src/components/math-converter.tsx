@@ -7,7 +7,7 @@ import { convertMathAction } from "@/lib/actions";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Sparkles, Copy } from "lucide-react";
 import { BlockMath } from "react-katex";
 import 'katex/dist/katex.min.css';
@@ -23,7 +23,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending} size="lg" className="w-full font-bold">
-      {pending ? "Converting..." : "Convert with AI"}
+      {pending ? "Converting..." : "Convert with HP"}
       {pending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
     </Button>
   );
@@ -47,9 +47,9 @@ export default function MathConverter() {
 
   return (
     <div className="grid gap-6 max-w-2xl mx-auto">
-      <h1 className="text-3xl font-bold">Math Converter</h1>
+      <h1 className="text-3xl font-bold">HP Math Converter</h1>
       <p className="text-sm text-muted-foreground">
-        Enter computer-style math notation (e.g., `sqrt(b^2 - 4ac)` or `d/dx (x^2)`) and the AI will convert it to formal LaTeX.
+        Enter computer-style math notation (e.g., `sqrt(b^2 - 4ac)` or `d/dx (x^2)`) and HP will convert it to formal LaTeX.
       </p>
       
       <form action={formAction} className="space-y-4">

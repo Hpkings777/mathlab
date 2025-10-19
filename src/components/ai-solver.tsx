@@ -22,7 +22,7 @@ function SubmitButton() {
   const { pending } = useFormStatus()
   return (
     <Button type="submit" disabled={pending} size="lg" className="w-full font-bold">
-      {pending ? "Solving..." : "Solve with AI"}
+      {pending ? "Solving..." : "Solve with HP"}
       {pending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
     </Button>
   )
@@ -40,20 +40,7 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
         if (part.startsWith('$') && part.endsWith('$')) {
           return <InlineMath key={index} math={part.slice(1, -1)} />;
         }
-        // Basic markdown handling for lists and bold text
-        const lines = part.split('\n').map((line, lineIndex) => {
-            if (line.startsWith('* ')) {
-                return <li key={lineIndex}>{line.substring(2)}</li>;
-            }
-            return <React.Fragment key={lineIndex}>{line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}<br/></React.Fragment>;
-        });
-        
-        // This is a bit of a hack to get lists to render with some space
-        if (lines.some(l => l.type === 'li')) {
-            return <ul key={index} className="list-disc pl-5 my-4">{lines}</ul>
-        }
-
-        return <p key={index}>{lines}</p>;
+        return <p key={index}>{part}</p>;
       })}
     </div>
   );
@@ -65,9 +52,9 @@ export default function AiSolver() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">AI Equation Solver</h1>
+      <h1 className="text-3xl font-bold">HP Equation Solver</h1>
       <p className="text-sm text-muted-foreground">
-        Enter an algebra or calculus equation. The AI will provide a step-by-step solution based on the Indian CBSE syllabus.
+        Enter an algebra or calculus equation. HP will provide a step-by-step solution based on the Indian CBSE syllabus.
       </p>
       <form action={formAction} className="space-y-4">
         <Textarea
@@ -90,7 +77,7 @@ export default function AiSolver() {
       {state?.solution && (
         <div className="space-y-6">
             <div>
-                <h3 className="mb-4 text-lg font-semibold">Solution</h3>
+                <h3 className="mb-4 text-lg font-semibold">Solution from HP</h3>
                 <Card className="bg-muted/50">
                     <CardContent className="p-6">
                         <MarkdownDisplay content={state.solution} />

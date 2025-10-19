@@ -19,34 +19,22 @@ interface AnalysisResult {
 }
 
 const MarkdownDisplay = ({ content }: { content: string }) => {
-    const parts = content.split(/(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$)/g);
-  
-    return (
-      <div className="prose prose-sm dark:prose-invert max-w-none leading-relaxed">
-        {parts.map((part, index) => {
-          if (part.startsWith('$$') && part.endsWith('$$')) {
-            return <BlockMath key={index} math={part.slice(2, -2)} />;
-          }
-          if (part.startsWith('$') && part.endsWith('$')) {
-            return <InlineMath key={index} math={part.slice(1, -1)} />;
-          }
-          // Basic markdown handling for lists and bold text
-          const lines = part.split('\n').map((line, lineIndex) => {
-              if (line.startsWith('* ')) {
-                  return <li key={lineIndex}>{line.substring(2)}</li>;
-              }
-              return <React.Fragment key={lineIndex}>{line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}<br/></React.Fragment>;
-          });
-          
-          if (lines.some(l => l.type === 'li')) {
-              return <ul key={index} className="list-disc pl-5 my-4">{lines}</ul>
-          }
-  
-          return <p key={index}>{lines}</p>;
-        })}
-      </div>
-    );
-  };
+  const parts = content.split(/(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$)/g);
+
+  return (
+    <div className="prose prose-sm dark:prose-invert max-w-none leading-relaxed">
+      {parts.map((part, index) => {
+        if (part.startsWith('$$') && part.endsWith('$$')) {
+          return <BlockMath key={index} math={part.slice(2, -2)} />;
+        }
+        if (part.startsWith('$') && part.endsWith('$')) {
+          return <InlineMath key={index} math={part.slice(1, -1)} />;
+        }
+        return <p key={index}>{part}</p>;
+      })}
+    </div>
+  );
+};
 
 export default function ErrorFinder() {
   const [image, setImage] = useState<string | null>(null);
@@ -113,9 +101,9 @@ export default function ErrorFinder() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">AI Error Finder</h1>
+      <h1 className="text-3xl font-bold">HP Error Finder</h1>
       <p className="text-sm text-muted-foreground">
-        Upload a picture of your math solution, and the AI will check it for errors.
+        Upload a picture of your math solution, and HP will check it for errors.
       </p>
 
       {!image ? (
@@ -155,14 +143,14 @@ export default function ErrorFinder() {
       )}
       
       <Button onClick={handleFindError} disabled={isPending || !image} size="lg" className="font-bold">
-        {isPending ? 'Analyzing...' : 'Find Errors with AI'}
+        {isPending ? 'Analyzing...' : 'Find Errors with HP'}
         {isPending && <Sparkles className="ml-2 h-4 w-4 animate-spin" />}
       </Button>
 
       {analysisResult && (
         <div className="space-y-6">
           <div>
-            <h3 className="mb-4 text-lg font-semibold">Analysis Result</h3>
+            <h3 className="mb-4 text-lg font-semibold">HP's Analysis</h3>
             <Card className="bg-muted/50">
               <CardHeader>
                 <CardTitle className={`flex items-center gap-2 ${analysisResult.hasError ? 'text-destructive' : 'text-green-500'}`}>
