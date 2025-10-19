@@ -9,13 +9,20 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 
 function PythagoreanTheoremVisualizer() {
     const [a, setA] = useState(60);
     const [b, setB] = useState(80);
     const c = Math.sqrt(a * a + b * b);
-    const svgSize = 200;
+    const svgSize = 300;
     const padding = 20;
 
     return (
@@ -28,11 +35,11 @@ function PythagoreanTheoremVisualizer() {
                 <div className="grid gap-4">
                     <div className="space-y-2">
                         <Label htmlFor="side-a">Side A: {a.toFixed(0)}</Label>
-                        <Slider id="side-a" value={[a]} onValueChange={(val) => setA(val[0])} min={10} max={150} step={1} />
+                        <Slider id="side-a" value={[a]} onValueChange={(val) => setA(val[0])} min={10} max={250} step={1} />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="side-b">Side B: {b.toFixed(0)}</Label>
-                        <Slider id="side-b" value={[b]} onValueChange={(val) => setB(val[0])} min={10} max={150} step={1} />
+                        <Slider id="side-b" value={[b]} onValueChange={(val) => setB(val[0])} min={10} max={250} step={1} />
                     </div>
                 </div>
 
@@ -45,14 +52,14 @@ function PythagoreanTheoremVisualizer() {
                                 stroke="hsl(var(--primary))" 
                                 strokeWidth="2"
                             />
-                            <text x={padding + a / 2} y={svgSize - padding + 15} fontSize="10" fill="hsl(var(--foreground))" textAnchor="middle">a</text>
-                            <text x={padding - 15} y={svgSize - padding - b / 2} fontSize="10" fill="hsl(var(--foreground))" textAnchor="end">b</text>
-                            <text x={padding + a / 2} y={svgSize - padding - b / 2 - 5} fontSize="10" fill="hsl(var(--foreground))" textAnchor="middle" transform={`rotate(${Math.atan(b / a) * -180 / Math.PI}, ${padding + a / 2}, ${svgSize - padding - b / 2})`}>c</text>
+                            <text x={padding + a / 2} y={svgSize - padding + 15} fontSize="12" fill="hsl(var(--foreground))" textAnchor="middle">a = {a.toFixed(0)}</text>
+                            <text x={padding - 15} y={svgSize - padding - b / 2} fontSize="12" fill="hsl(var(--foreground))" textAnchor="end" writingMode="vertical-rl">b = {b.toFixed(0)}</text>
+                            <text x={padding + a / 2} y={svgSize - padding - b / 2 - 5} fontSize="12" fill="hsl(var(--foreground))" textAnchor="middle" transform={`rotate(${Math.atan(b / a) * -180 / Math.PI}, ${padding + a / 2}, ${svgSize - padding - b / 2})`}>c</text>
                         </svg>
                     </div>
                     <div className="rounded-lg bg-muted p-4 text-center">
                         <p className="text-sm text-muted-foreground">Hypotenuse (c)</p>
-                        <p className="text-3xl font-bold tracking-tighter">{c.toFixed(2)}</p>
+                        <p className="text-4xl font-bold tracking-tighter">{c.toFixed(2)}</p>
                     </div>
                 </div>
             </CardContent>
@@ -73,6 +80,13 @@ function CircleProperties() {
                 <CardDescription>Calculate properties based on a circle's radius.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+                 <div className="flex items-center justify-center p-4 bg-muted/30 rounded-md">
+                    <svg viewBox="0 0 200 200" className="w-40 h-40">
+                        <circle cx="100" cy="100" r={radius * 8} fill="hsl(var(--primary) / 0.2)" stroke="hsl(var(--primary))" strokeWidth="2" />
+                        <line x1="100" y1="100" x2={100 + radius * 8} y2="100" stroke="hsl(var(--foreground))" strokeWidth="1.5" />
+                        <text x="140" y="95" fontSize="12" fill="hsl(var(--foreground))">r = {radius}</text>
+                    </svg>
+                </div>
                 <div className="space-y-2">
                     <Label htmlFor="radius">Radius</Label>
                     <Input id="radius" type="number" value={radius} onChange={(e) => setRadius(Number(e.target.value))} min="0" />
@@ -98,7 +112,7 @@ function CircleProperties() {
 
 function ThalesTheoremVisualizer() {
     const [split, setSplit] = useState(0.5); // 0 to 1
-    const tri = { A: {x: 100, y: 20}, B: {x: 20, y: 180}, C: {x: 180, y: 180} };
+    const tri = { A: {x: 150, y: 20}, B: {x: 20, y: 280}, C: {x: 280, y: 280} };
     const D = { x: tri.A.x - (tri.A.x - tri.B.x) * split, y: tri.A.y - (tri.A.y - tri.B.y) * split };
     const E = { x: tri.A.x - (tri.A.x - tri.C.x) * split, y: tri.A.y - (tri.A.y - tri.C.y) * split };
     const len = (p1: {x:number, y:number}, p2: {x:number, y:number}) => Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2));
@@ -119,28 +133,28 @@ function ThalesTheoremVisualizer() {
                     <Label htmlFor="split-slider">Line Position</Label>
                     <Slider id="split-slider" value={[split]} onValueChange={(val) => setSplit(val[0])} min={0.1} max={0.9} step={0.01} />
                 </div>
-                 <div className="grid grid-cols-2 gap-4 items-center">
-                    <div className="w-full flex items-center justify-center bg-muted/30 rounded-md p-2">
-                        <svg viewBox="0 0 200 200" width="100%" height="100%">
+                 <div className="grid md:grid-cols-2 gap-4 items-center">
+                    <div className="w-full flex items-center justify-center bg-muted/30 rounded-md p-2 min-h-[300px]">
+                        <svg viewBox="0 0 300 300" width="100%" height="100%">
                             <polygon points={`${tri.A.x},${tri.A.y} ${tri.B.x},${tri.B.y} ${tri.C.x},${tri.C.y}`} fill="hsl(var(--primary) / 0.1)" stroke="hsl(var(--primary))" strokeWidth="1" />
                             <line x1={D.x} y1={D.y} x2={E.x} y2={E.y} stroke="hsl(var(--accent))" strokeWidth="2" />
                             {/* Points */}
-                            <text x={tri.A.x} y={tri.A.y - 5} fontSize="10" textAnchor="middle">A</text>
-                            <text x={tri.B.x - 10} y={tri.B.y + 5} fontSize="10">B</text>
-                            <text x={tri.C.x + 5} y={tri.C.y + 5} fontSize="10">C</text>
-                            <text x={D.x - 10} y={D.y} fontSize="10">D</text>
-                            <text x={E.x + 5} y={E.y} fontSize="10">E</text>
+                            <text x={tri.A.x} y={tri.A.y - 5} fontSize="12" textAnchor="middle">A</text>
+                            <text x={tri.B.x - 15} y={tri.B.y + 5} fontSize="12">B</text>
+                            <text x={tri.C.x + 10} y={tri.C.y + 5} fontSize="12">C</text>
+                            <text x={D.x - 15} y={D.y} fontSize="12">D</text>
+                            <text x={E.x + 10} y={E.y} fontSize="12">E</text>
                         </svg>
                     </div>
-                     <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                     <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-lg">
                         <span className="font-semibold">AD / DB</span>
                         <span>{(AD / DB).toFixed(2)}</span>
                         <span className="font-semibold">AE / EC</span>
                         <span>{(AE / EC).toFixed(2)}</span>
-                        <span className="font-semibold text-primary">Ratio 1</span>
-                        <span className="font-mono">{(AD/DB).toFixed(2)}</span>
-                        <span className="font-semibold text-primary">Ratio 2</span>
-                        <span className="font-mono">{(AE/EC).toFixed(2)}</span>
+                        <span className="font-semibold text-primary col-span-2 mt-4">Ratio (AD/DB)</span>
+                        <span className="font-mono text-2xl col-span-2">{(AD/DB).toFixed(2)}</span>
+                        <span className="font-semibold text-primary col-span-2 mt-2">Ratio (AE/EC)</span>
+                        <span className="font-mono text-2xl col-span-2">{(AE/EC).toFixed(2)}</span>
                      </div>
                 </div>
             </CardContent>
@@ -149,8 +163,8 @@ function ThalesTheoremVisualizer() {
 }
 
 function CircleAngleVisualizer() {
-    const center = { x: 100, y: 100 };
-    const radius = 80;
+    const center = { x: 150, y: 150 };
+    const radius = 120;
     const [angleP, setAngleP] = useState(240); // Angle for point P on circumference
 
     const A = { x: center.x + radius * Math.cos(Math.PI * 4/3), y: center.y + radius * Math.sin(Math.PI * 4/3) };
@@ -174,28 +188,28 @@ function CircleAngleVisualizer() {
                     <Label htmlFor="angle-p-slider">Point P Position: {angleP.toFixed(0)}°</Label>
                     <Slider id="angle-p-slider" value={[angleP]} onValueChange={(val) => setAngleP(val[0])} min={0} max={239} step={1} />
                 </div>
-                <div className="grid grid-cols-2 gap-4 items-center">
-                    <div className="w-full flex items-center justify-center bg-muted/30 rounded-md p-2">
-                        <svg viewBox="0 0 200 200">
+                <div className="grid md:grid-cols-2 gap-4 items-center">
+                    <div className="w-full flex items-center justify-center bg-muted/30 rounded-md p-2 min-h-[300px]">
+                        <svg viewBox="0 0 300 300">
                             <circle cx={center.x} cy={center.y} r={radius} fill="none" stroke="hsl(var(--border))" />
                             {/* Center angle */}
                             <path d={`M ${A.x} ${A.y} L ${center.x} ${center.y} L ${B.x} ${B.y}`} stroke="hsl(var(--primary))" strokeWidth="1.5" fill="hsl(var(--primary) / 0.2)" />
                             {/* Circumference angle */}
                             <path d={`M ${A.x} ${A.y} L ${P.x} ${P.y} L ${B.x} ${B.y}`} stroke="hsl(var(--accent))" strokeWidth="1.5" fill="hsl(var(--accent) / 0.2)" />
                             {/* Points */}
-                            <text x={A.x - 10} y={A.y + 10} fontSize="10">A</text>
-                            <text x={B.x + 10} y={B.y + 10} fontSize="10">B</text>
-                            <text x={P.x} y={P.y - 10} fontSize="10" textAnchor="middle">P</text>
-                            <text x={center.x} y={center.y} fontSize="10" textAnchor="middle">O</text>
+                            <text x={A.x - 10} y={A.y + 10} fontSize="12">A</text>
+                            <text x={B.x + 10} y={B.y + 10} fontSize="12">B</text>
+                            <text x={P.x} y={P.y - 10} fontSize="12" textAnchor="middle">P</text>
+                            <text x={center.x} y={center.y + 5} fontSize="12" textAnchor="middle">O</text>
                         </svg>
                     </div>
-                     <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                     <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-lg">
                         <span className="font-semibold">Center Angle (∠AOB)</span>
-                        <span className="font-mono text-primary text-lg">{angleAOB.toFixed(1)}°</span>
+                        <span className="font-mono text-primary text-xl">{angleAOB.toFixed(1)}°</span>
                         <span className="font-semibold">Circ. Angle (∠APB)</span>
-                        <span className="font-mono text-accent text-lg">{angleAPB.toFixed(1)}°</span>
-                        <span className="font-semibold col-span-2 mt-2">Center Angle / Circ. Angle</span>
-                        <span className="font-mono col-span-2 text-xl font-bold">{(angleAOB / angleAPB).toFixed(2)}</span>
+                        <span className="font-mono text-accent text-xl">{angleAPB.toFixed(1)}°</span>
+                        <span className="font-semibold col-span-2 mt-4">Center Angle / Circ. Angle</span>
+                        <span className="font-mono col-span-2 text-3xl font-bold">{(angleAOB / angleAPB).toFixed(2)}</span>
                      </div>
                 </div>
             </CardContent>
@@ -222,7 +236,7 @@ function ParallelLinesVisualizer() {
 
     const AngleText = ({ id, x, y }: { id: string, x: number, y: number }) => (
         <text
-            x={x} y={y} fontSize="12" fontWeight={isRelated(id) || hoveredAngle === id ? "bold" : "normal"}
+            x={x} y={y} fontSize="16" fontWeight={isRelated(id) || hoveredAngle === id ? "bold" : "normal"}
             fill={isRelated(id) || hoveredAngle === id ? "hsl(var(--primary))" : "hsl(var(--foreground))"}
             onMouseEnter={() => setHoveredAngle(id)} onMouseLeave={() => setHoveredAngle(null)}
             className="cursor-pointer transition-all"
@@ -236,21 +250,21 @@ function ParallelLinesVisualizer() {
                 <CardDescription>Hover over an angle to see its corresponding, alternate, and vertically opposite angles.</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="bg-muted/30 rounded-md p-4 flex justify-center">
-                    <svg viewBox="0 0 200 150">
-                        <line x1="0" y1="40" x2="200" y2="40" stroke="hsl(var(--foreground))" strokeWidth="1.5" />
-                        <line x1="0" y1="110" x2="200" y2="110" stroke="hsl(var(--foreground))" strokeWidth="1.5" />
-                        <line x1="50" y1="10" x2="150" y2="140" stroke="hsl(var(--accent))" strokeWidth="2" />
+                <div className="bg-muted/30 rounded-md p-4 flex justify-center min-h-[250px]">
+                    <svg viewBox="0 0 250 200">
+                        <line x1="0" y1="50" x2="250" y2="50" stroke="hsl(var(--foreground))" strokeWidth="1.5" />
+                        <line x1="0" y1="150" x2="250" y2="150" stroke="hsl(var(--foreground))" strokeWidth="1.5" />
+                        <line x1="60" y1="10" x2="190" y2="190" stroke="hsl(var(--accent))" strokeWidth="2" />
                         
-                        <AngleText id="a1" x="70" y="35" />
-                        <AngleText id="a2" x="100" y="35" />
-                        <AngleText id="a3" x="100" y="65" />
-                        <AngleText id="a4" x="70" y="65" />
+                        <AngleText id="a1" x="80" y="45" />
+                        <AngleText id="a2" x="120" y="45" />
+                        <AngleText id="a3" x="120" y="80" />
+                        <AngleText id="a4" x="80" y="80" />
 
-                        <AngleText id="b1" x="110" y="105" />
-                        <AngleText id="b2" x="140" y="105" />
-                        <AngleText id="b3" x="140" y="135" />
-                        <AngleText id="b4" x="110" y="135" />
+                        <AngleText id="b1" x="135" y="145" />
+                        <AngleText id="b2" x="175" y="145" />
+                        <AngleText id="b3" x="175" y="180" />
+                        <AngleText id="b4" x="135" y="180" />
                     </svg>
                 </div>
             </CardContent>
@@ -291,7 +305,7 @@ function SimilarityVisualizer() {
                     <Label htmlFor="scale-slider">Scale Factor: {scale.toFixed(2)}x</Label>
                     <Slider id="scale-slider" value={[scale]} onValueChange={(val) => setScale(val[0])} min={0.5} max={2.5} step={0.05} />
                 </div>
-                 <div className="w-full flex items-center justify-center bg-muted/30 rounded-md p-2">
+                 <div className="w-full flex items-center justify-center bg-muted/30 rounded-md p-2 min-h-[150px]">
                     <svg viewBox="0 0 350 150">
                         <polygon points={`${baseTri.A.x},${baseTri.A.y} ${baseTri.B.x},${baseTri.B.y} ${baseTri.C.x},${baseTri.C.y}`} fill="hsl(var(--primary) / 0.2)" stroke="hsl(var(--primary))" />
                         <polygon points={`${scaledTri.A.x},${scaledTri.A.y} ${scaledTri.B.x},${scaledTri.B.y} ${scaledTri.C.x},${scaledTri.C.y}`} fill="hsl(var(--accent) / 0.2)" stroke="hsl(var(--accent))" />
@@ -320,15 +334,104 @@ function SimilarityVisualizer() {
     );
 }
 
+const SimulationCard = ({ title, children }: { title: string, children: React.ReactNode }) => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Card className="cursor-pointer hover:border-primary transition-colors h-full flex flex-col">
+            <CardHeader>
+                <CardTitle>{title}</CardTitle>
+            </CardHeader>
+            <CardContent className="flex-grow flex items-center justify-center text-muted-foreground">
+                Click to open simulation
+            </CardContent>
+        </Card>
+      </DialogTrigger>
+      <DialogContent className="max-w-4xl">
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
 
 const GeometryTools = () => (
     <div className='grid md:grid-cols-2 gap-6'>
-        <PythagoreanTheoremVisualizer />
-        <CircleProperties />
-        <ThalesTheoremVisualizer />
-        <CircleAngleVisualizer />
-        <ParallelLinesVisualizer />
-        <SimilarityVisualizer />
+        <Dialog>
+            <DialogTrigger asChild>
+                <Card className="cursor-pointer hover:border-primary transition-colors h-full flex flex-col">
+                    <CardHeader>
+                        <CardTitle>Pythagorean Theorem Visualizer</CardTitle>
+                    </CardHeader>
+                     <CardContent className="flex-grow flex items-center justify-center text-muted-foreground">
+                        <p>a² + b² = c²</p>
+                    </CardContent>
+                </Card>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl"><PythagoreanTheoremVisualizer /></DialogContent>
+        </Dialog>
+        <Dialog>
+            <DialogTrigger asChild>
+                <Card className="cursor-pointer hover:border-primary transition-colors h-full flex flex-col">
+                    <CardHeader>
+                        <CardTitle>Circle Properties</CardTitle>
+                    </CardHeader>
+                     <CardContent className="flex-grow flex items-center justify-center text-muted-foreground">
+                        <p>Radius, Diameter, Area...</p>
+                    </CardContent>
+                </Card>
+            </DialogTrigger>
+            <DialogContent className="max-w-xl"><CircleProperties /></DialogContent>
+        </Dialog>
+        <Dialog>
+            <DialogTrigger asChild>
+                <Card className="cursor-pointer hover:border-primary transition-colors h-full flex flex-col">
+                    <CardHeader>
+                        <CardTitle>Thales' Theorem (BPT) Visualizer</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex-grow flex items-center justify-center text-muted-foreground">
+                        <p>Proportional sides</p>
+                    </CardContent>
+                </Card>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl"><ThalesTheoremVisualizer /></DialogContent>
+        </Dialog>
+        <Dialog>
+            <DialogTrigger asChild>
+                <Card className="cursor-pointer hover:border-primary transition-colors h-full flex flex-col">
+                    <CardHeader>
+                        <CardTitle>Circle Angle Theorem</CardTitle>
+                    </CardHeader>
+                     <CardContent className="flex-grow flex items-center justify-center text-muted-foreground">
+                        <p>Center vs. Circumference</p>
+                    </CardContent>
+                </Card>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl"><CircleAngleVisualizer /></DialogContent>
+        </Dialog>
+         <Dialog>
+            <DialogTrigger asChild>
+                <Card className="cursor-pointer hover:border-primary transition-colors h-full flex flex-col">
+                    <CardHeader>
+                        <CardTitle>Parallel Lines Properties</CardTitle>
+                    </CardHeader>
+                     <CardContent className="flex-grow flex items-center justify-center text-muted-foreground">
+                        <p>Alternate & Corresponding Angles</p>
+                    </CardContent>
+                </Card>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl"><ParallelLinesVisualizer /></DialogContent>
+        </Dialog>
+         <Dialog>
+            <DialogTrigger asChild>
+                <Card className="cursor-pointer hover:border-primary transition-colors h-full flex flex-col">
+                    <CardHeader>
+                        <CardTitle>Triangle Similarity</CardTitle>
+                    </CardHeader>
+                     <CardContent className="flex-grow flex items-center justify-center text-muted-foreground">
+                        <p>AAA, SAS, SSS</p>
+                    </CardContent>
+                </Card>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl"><SimilarityVisualizer /></DialogContent>
+        </Dialog>
     </div>
 );
 
