@@ -4,14 +4,28 @@
  * @fileOverview An AI flow for analyzing and preparing mathematical functions for graphing.
  *
  * - analyzeGraphEquation - Analyzes a user-provided math equation string.
+ * - AnalyzeGraphEquationInput - The input type for the function.
+ * - AnalyzeGraphEquationOutput - The return type for the function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { AnalyzeGraphEquationInputSchema, AnalyzeGraphEquationOutputSchema } from '@/components/graph-plotter';
+
+const AnalyzeGraphEquationInputSchema = z.object({
+  equation: z.string().describe('The user-provided mathematical equation string (e.g., "sin(x)", "x^2 + 5").'),
+});
+export type AnalyzeGraphEquationInput = z.infer<typeof AnalyzeGraphEquationInputSchema>;
+
+const AnalyzeGraphEquationOutputSchema = z.object({
+  jsExpression: z.string().nullable().describe('The valid JavaScript expression to be evaluated for plotting. It should use the Math object for functions (e.g., "Math.sin(x)"). Null if not a valid explicit function of x.'),
+  description: z.string().nullable().describe('A brief, one-sentence, user-friendly description of the function\'s behavior.'),
+  correctedEquation: z.string().nullable().describe('The equation after fixing any typos. Null if no corrections were made.'),
+  error: z.string().optional().describe('An error message if the equation is invalid, implicit, or not supported.'),
+});
+export type AnalyzeGraphEquationOutput = z.infer<typeof AnalyzeGraphEquationOutputSchema>;
 
 
-export async function analyzeGraphEquation(input: z.infer<typeof AnalyzeGraphEquationInputSchema>): Promise<z.infer<typeof AnalyzeGraphEquationOutputSchema>> {
+export async function analyzeGraphEquation(input: AnalyzeGraphEquationInput): Promise<AnalyzeGraphEquationOutput> {
   return analyzeGraphEquationFlow(input);
 }
 

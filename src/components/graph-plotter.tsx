@@ -20,22 +20,7 @@ import { generateGraphEquation } from '@/ai/flows/generate-graph-equation-flow';
 import { Loader2, Plus, Sparkles, Trash2, RefreshCcw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { z } from 'zod';
 import { Label } from './ui/label';
-
-export const AnalyzeGraphEquationInputSchema = z.object({
-  equation: z.string().describe('The user-provided mathematical equation string (e.g., "sin(x)", "x^2 + 5").'),
-});
-export type AnalyzeGraphEquationInput = z.infer<typeof AnalyzeGraphEquationInputSchema>;
-
-export const AnalyzeGraphEquationOutputSchema = z.object({
-  jsExpression: z.string().nullable().describe('The valid JavaScript expression to be evaluated for plotting. It should use the Math object for functions (e.g., "Math.sin(x)"). Null if not a valid explicit function of x.'),
-  description: z.string().nullable().describe('A brief, one-sentence, user-friendly description of the function\'s behavior.'),
-  correctedEquation: z.string().nullable().describe('The equation after fixing any typos. Null if no corrections were made.'),
-  error: z.string().optional().describe('An error message if the equation is invalid, implicit, or not supported.'),
-});
-export type AnalyzeGraphEquationOutput = z.infer<typeof AnalyzeGraphEquationOutputSchema>;
-
 
 export type DataPoint = {
   x: number;
