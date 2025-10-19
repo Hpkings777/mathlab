@@ -18,6 +18,7 @@ import {
   Triangle,
   MessageSquareQuote,
   Camera,
+  Atom,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { AnimatedLogo } from '@/components/icons';
@@ -49,6 +50,7 @@ import { Separator } from '@/components/ui/separator';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import WordProblemSolver from '@/components/word-problem-solver';
 import ErrorFinder from '@/components/error-finder';
+import CalculusPhysics from '@/components/calculus-physics';
 
 type Module =
   | 'calculator'
@@ -63,7 +65,8 @@ type Module =
   | 'ai-solver'
   | 'word-problem-solver'
   | 'test-mode'
-  | 'error-finder';
+  | 'error-finder'
+  | 'calculus-physics';
 
 const PlaceholderModule = ({ title }: { title: string }) => (
   <Card>
@@ -109,6 +112,8 @@ export default function Home() {
         return <Calculus />;
       case 'probability':
         return <Probability />;
+      case 'calculus-physics':
+        return <CalculusPhysics />;
       default:
         return <Algebra />;
     }
@@ -248,6 +253,16 @@ export default function Home() {
               >
                 <Camera />
                 <span>AI Error Finder</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => setActiveModule('calculus-physics')}
+                isActive={activeModule === 'calculus-physics'}
+                tooltip="Calculus Physics Solver"
+              >
+                <Atom />
+                <span>Calculus Physics</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>

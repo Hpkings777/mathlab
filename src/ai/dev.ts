@@ -8,3 +8,4 @@ import '@/ai/flows/solve-word-problem-flow.ts';
 import '@/ai/flows/error-finder-flow.ts';
 import '@/ai/flows/differentiate-equation-flow.ts';
 import '@/ai/flows/integrate-equation-flow.ts';
+import '@/ai/flows/calculus-physics-flow.ts';

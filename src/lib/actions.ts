@@ -2,6 +2,8 @@
 
 import { aiStepByStepSolver } from "@/ai/flows/ai-step-by-step-solver";
 import { solveWordProblem } from "@/ai/flows/solve-word-problem-flow";
+import { solveCalculusPhysicsProblem } from "@/ai/flows/calculus-physics-flow";
+
 
 type FormState = {
   solution: string;
@@ -60,6 +62,34 @@ export async function solveWordProblemAction(
     return {
       solution: "",
       error: "An error occurred while solving the word problem. Please try again.",
+    };
+  }
+}
+
+export async function solveCalculusPhysicsProblemAction(
+  prevState: FormState,
+  formData: FormData
+): Promise<FormState> {
+  const problem = formData.get("problem");
+
+  if (!problem || typeof problem !== "string" || problem.trim().length < 10) {
+    return {
+      solution: "",
+      error: "Please enter a valid calculus-based physics problem.",
+    };
+  }
+
+  try {
+    const result = await solveCalculusPhysicsProblem({ problem });
+    return {
+      solution: result.solution,
+      error: null,
+    };
+  } catch (error) {
+    console.error(error);
+    return {
+      solution: "",
+      error: "An error occurred while solving the problem. Please try again.",
     };
   }
 }
