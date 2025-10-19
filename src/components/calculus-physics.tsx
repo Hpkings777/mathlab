@@ -44,11 +44,11 @@ const MarkdownDisplay = ({ content }: { content: string }) => {
         li: ({ node, ...props }) => <li className="mb-2" {...props} />,
         math: ({ children }) => {
           const math = String(children);
-          return <BlockMath math={math} />;
+          return <BlockMath math={String.raw`${math}`} />;
         },
         inlineMath: ({ children }) => {
           const math = String(children);
-          return <InlineMath math={math} />;
+          return <InlineMath math={String.raw`${math}`} />;
         },
       }}
       className="prose prose-sm dark:prose-invert max-w-none"

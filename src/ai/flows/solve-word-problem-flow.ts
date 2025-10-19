@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI-powered solver for math word problems.
@@ -38,7 +39,7 @@ const prompt = ai.definePrompt({
 
   Format your entire response using Markdown. 
   - Use headings, lists, and bold text to structure your answer.
-  - For all mathematical expressions, use standard LaTeX syntax with double backslashes (\\\\) for commands.
+  - For all mathematical expressions, use standard LaTeX syntax.
   - For block-level equations (e.g., fractions, standalone formulas), wrap the LaTeX in double dollar signs ($$).
   - For inline math, wrap the LaTeX in single dollar signs ($).
 
